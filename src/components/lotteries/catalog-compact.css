@@ -1,0 +1,53 @@
+/* Слева резерв под будущий ассет пользователя, справа самостоятельный DOM-текст.
+   Здесь только композиция: фон страницы и фильтры будут отдельным шагом. */
+@media (max-width: 767px) {
+  .catalog-lottery-card--compact {
+    position: relative;
+    overflow: hidden;
+    height: 140px;
+    padding: 10px 12px;
+    background: linear-gradient(155deg, #172B46, #0C1629 48%, #050B17);
+  }
+  .catalog-compact__art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 15%, #0C1629 42%, #050B17 100%),
+      radial-gradient(ellipse at 0% 45%, color-mix(in srgb, var(--catalog-accent) 38%, #172B46), #0C1629 65%);
+  }
+  .catalog-compact__content {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .catalog-compact__prize { align-self: flex-end; text-align: right; }
+  .catalog-compact__prize > div { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; }
+  .catalog-compact__prize strong { font: 700 39px/1.1 var(--font-mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .catalog-compact__content .catalog-lottery-card__label { margin-bottom: 2px; font-size: 10px; }
+  .catalog-compact__prize .catalog-lottery-card__label { font-size: 14px; font-weight: 700; color: var(--ink-0); }
+  .catalog-compact__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .catalog-compact__details { display: flex; align-items: center; gap: 14px; min-width: 0; }
+  .catalog-compact__ticket { font: 500 12px/1.3 var(--font-mono); }
+  .catalog-compact__footer a {
+    flex-shrink: 0;
+    min-height: 44px;
+    min-width: 84px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--catalog-accent) 42%, transparent);
+    border-top-color: color-mix(in srgb, var(--catalog-accent) 58%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--catalog-accent) 16%, #172B46), #0C1629);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    color: var(--ink-0);
+    text-decoration: none;
+    font: 600 13px var(--font-display);
+  }
+  .catalog-compact__footer a:focus-visible { outline: 2px solid #b5d6ff; outline-offset: 2px; }
+}

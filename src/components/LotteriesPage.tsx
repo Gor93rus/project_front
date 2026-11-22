@@ -8,6 +8,9 @@ import { getCatalogGroup, type CatalogFilter } from './lotteries/catalog-groups'
 import { CatalogLotteryCard } from './lotteries/CatalogLotteryCard';
 import './lotteries/catalog-typography.css';
 import './lotteries/catalog-materials.css';
+import './lotteries/catalog-status.css';
+import './lotteries/catalog-compact.css';
+import './lotteries/catalog-background.css';
 
 export function LotteriesPage() {
   const nav = useNavigate();
@@ -17,7 +20,7 @@ export function LotteriesPage() {
   const accent = 'var(--primary)';
 
   return (
-    <div style={{ position: 'relative', minHeight: '100vh', paddingBottom: 24 }}>
+    <div className="lotteries-page" style={{ position: 'relative', minHeight: '100vh', paddingBottom: 24 }}>
       <div
         style={{
           display: 'flex', alignItems: 'center', gap: 12,
@@ -45,17 +48,22 @@ export function LotteriesPage() {
         }}>
           Draw Lotteries
         </span>
-        <span style={{
+        <span className="lotteries-page__count" style={{
           fontSize: 10, fontWeight: 700, fontFamily: 'var(--font-mono)',
           color: '#4ade80', background: 'rgba(74,222,128,0.12)', border: '1px solid rgba(74,222,128,0.35)',
           padding: '3px 8px', borderRadius: 999, whiteSpace: 'nowrap',
         }}>
-          {LOTTERIES.length} active
+          <span className="lotteries-page__count-desktop">{LOTTERIES.length} active</span>
+          <span className="lotteries-page__count-mobile">{LOTTERIES.length} games</span>
         </span>
       </div>
 
       <MobileCatalogIntro demo={demo} />
       <LotteryFilters value={filter} onChange={setFilter} />
+      <p className="lotteries-page__demo-notice">
+        Demo catalog · illustrative amounts.<br />
+        Live draw schedules are not connected.
+      </p>
 
       <div
         id="lotteries-catalog" className="lotteries-catalog" data-filter={filter}
