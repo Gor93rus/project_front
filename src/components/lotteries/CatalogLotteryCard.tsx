@@ -1,9 +1,9 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import type { Lottery } from '../../data/lotteries';
+import { catalogCountdown, type CatalogGame } from '../../hooks/useLotteryCatalog';
 import './catalog-lottery-card.css';
 
-export function CatalogLotteryCard({ lottery }: { lottery: Lottery }) {
+export function CatalogLotteryCard({ lottery, now }: { lottery: CatalogGame; now: number }) {
   const name = lottery.slug === 'bounty-2x2' ? 'Bounty' : lottery.name;
   // У Rush API slug отличается от канонического маршрута; остальные совпадают.
   const route = lottery.slug === 'daily-rush-4x20' ? '/lottery/daily-rush' : `/lottery/${lottery.slug}`;
@@ -20,11 +20,11 @@ export function CatalogLotteryCard({ lottery }: { lottery: Lottery }) {
           </div>
           <div className="catalog-compact__footer">
             <div className="catalog-compact__details">
-              <div><span className="catalog-lottery-card__label">Next draw</span><span className="catalog-compact__ticket" aria-label="Next draw time unavailable">—</span></div>
-              <div><span className="catalog-lottery-card__label">Draw #</span><span className="catalog-compact__ticket" aria-label="Next draw number unavailable">—</span></div>
+              <div><span className="catalog-lottery-card__label">Next draw</span><span className="catalog-compact__ticket">{catalogCountdown(lottery.drawAt, now)}</span></div>
+              <div><span className="catalog-lottery-card__label">Draw #</span><span className="catalog-compact__ticket">{lottery.drawNumber}</span></div>
               <div><span className="catalog-lottery-card__label">Ticket</span><span className="catalog-compact__ticket">{lottery.ticketPrice} TON</span></div>
             </div>
-            <Link to={route} aria-label={`Play ${name} — open game`} title="Open game; demo amounts are not an offer">Play <span aria-hidden="true">→</span></Link>
+            <Link to={route} aria-label={`Play ${name} — open game`} title="Open game">Play <span aria-hidden="true">→</span></Link>
           </div>
         </div>
       </article>

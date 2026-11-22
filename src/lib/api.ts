@@ -115,6 +115,23 @@ export interface CurrentDrawsResponse {
   draws: CurrentDrawItem[];
 }
 
+// Контракт каталога из backend main: currency и drawTime отсутствуют в list.
+export interface CatalogListResponse {
+  success: true;
+  lotteries: Array<{
+    id: string; slug: string; name: string; active: boolean;
+    ticketPrice: number | string;
+  }>;
+}
+
+export interface CatalogDrawsResponse {
+  success: true;
+  draws: Array<{
+    lottery: { id: string; slug: string; jackpot: number | string };
+    draw: { drawNumber: number; drawTime: string };
+  }>;
+}
+
 export interface CurrentDrawItem {
   lottery: {
     id: string;
@@ -286,6 +303,7 @@ export function getAuthToken(): string | null { return authToken; }
 
 interface RequestOptions {
   method?: string;
+  signal?: AbortSignal;
   body?: unknown;
   headers?: Record<string, string>;
   idempotencyKey?: string;
@@ -296,6 +314,7 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
 
   const config: RequestInit = {
     method,
+    signal: options.signal,
     headers: {
       'Content-Type': 'application/json',
       ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
@@ -321,6 +340,12 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
 // ──────────────────────────────────────────────
 
 export const api = {
+  /** Минимальный фактический контракт; старые типы других экранов не меняем. */
+  getCatalogList: (signal?: AbortSignal) =>
+    request<CatalogListResponse>('/lottery/list', { signal }),
+  getCatalogDraws: (signal?: AbortSignal) =>
+    request<CatalogDrawsResponse>('/draws/current', { signal }),
+
   /** AUTH: Login via Telegram WebApp initData */
   loginTelegram: (initData: string) =>
     request<AuthResponse>('/auth/telegram', { method: 'POST', body: { initData } }),

@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { useLotteryCatalog } from '../hooks/useLotteryCatalog';
 import { LOTTERIES } from '../data/lotteries';
 import { LotteryCard } from './LotteryCarousel';
 import { MobileCatalogIntro } from './lotteries/MobileCatalogIntro';
@@ -15,8 +16,7 @@ import './lotteries/catalog-background.css';
 export function LotteriesPage() {
   const nav = useNavigate();
   const [filter, setFilter] = useState<CatalogFilter>('all');
-  const [searchParams] = useSearchParams();
-  const demo = searchParams.get('demo') === 'lotteries';
+  const catalog = useLotteryCatalog();
   const accent = 'var(--primary)';
 
   return (
@@ -54,16 +54,17 @@ export function LotteriesPage() {
           padding: '3px 8px', borderRadius: 999, whiteSpace: 'nowrap',
         }}>
           <span className="lotteries-page__count-desktop">{LOTTERIES.length} active</span>
-          <span className="lotteries-page__count-mobile">{LOTTERIES.length} games</span>
+          <span className="lotteries-page__count-mobile">{catalog.loading ? '—' : catalog.games.length} games</span>
         </span>
       </div>
 
-      <MobileCatalogIntro demo={demo} />
+      <MobileCatalogIntro />
       <LotteryFilters value={filter} onChange={setFilter} />
-      <p className="lotteries-page__demo-notice">
-        Demo catalog · illustrative amounts.<br />
-        Live draw schedules are not connected.
-      </p>
+      <div className="lotteries-page__api-status" role="status">
+        {catalog.loading ? 'Loading catalog…' : catalog.error ? <>{catalog.error} <button type="button" onClick={catalog.retry}>Retry</button></>
+          : catalog.games.length === 0 ? 'No games available.'
+          : filter !== 'all' && !catalog.games.some(game => getCatalogGroup(game.slug) === filter) ? 'No games in this category.' : null}
+      </div>
 
       <div
         id="lotteries-catalog" className="lotteries-catalog" data-filter={filter}
@@ -72,9 +73,13 @@ export function LotteriesPage() {
           padding: '14px 16px 0',
         }}
       >
+        {catalog.games.map(l => (
+          <div key={l.id} className="lotteries-catalog__entry lotteries-catalog__mobile" data-group={getCatalogGroup(l.slug)} data-slug={l.slug}>
+            <CatalogLotteryCard lottery={l} now={catalog.now} />
+          </div>
+        ))}
         {LOTTERIES.map((l, i) => (
-          <div key={l.id} className="lotteries-catalog__entry" data-group={getCatalogGroup(l.slug)} data-slug={l.slug}>
-            <CatalogLotteryCard lottery={l} />
+          <div key={`desktop-${l.id}`} className="lotteries-catalog__entry lotteries-catalog__legacy" data-group={getCatalogGroup(l.slug)} data-slug={l.slug}>
             <div className="lotteries-catalog__desktop">
               <LotteryCard lottery={l} index={i} fluid />
             </div>

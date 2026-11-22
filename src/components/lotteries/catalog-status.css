@@ -1,8 +1,11 @@
 .lotteries-page__count-mobile,
-.lotteries-page__demo-notice { display: none; }
+.lotteries-page__api-status,
+.lotteries-catalog__mobile { display: none; }
 
-/* Счётчик игр не означает активные продажи; данные каталога статические. */
+/* Счётчик игр не означает открытые продажи текущего тиража. */
 @media (max-width: 767px) {
+  .lotteries-catalog__mobile { display: block; }
+  .lotteries-catalog__legacy { display: none !important; }
   .lotteries-page__count-desktop { display: none; }
   .lotteries-page__count-mobile { display: inline; }
   .lotteries-page__count {
@@ -10,10 +13,21 @@
     background: rgba(255,255,255,.04) !important;
     border-color: rgba(255,255,255,.12) !important;
   }
-  .lotteries-page__demo-notice {
+  .lotteries-page__api-status {
     display: block;
     margin: 12px 16px 0;
     color: var(--ink-2);
     font: 400 11px/1.5 var(--font-display);
+  }
+  .lotteries-page__api-status:empty { display: none; }
+  .lotteries-page__api-status button {
+    min-height: 44px;
+    padding: 0 14px;
+    margin-left: 8px;
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: 10px;
+    background: rgba(255,255,255,.06);
+    color: white;
+    cursor: pointer;
   }
 }
