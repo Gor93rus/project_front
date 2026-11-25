@@ -24,7 +24,7 @@
     justify-content: space-between;
     gap: 4px;
   }
-  .catalog-compact__prize { align-self: flex-end; text-align: right; }
+  .catalog-compact__prize { align-self: flex-end; margin-inline-end: 6px; text-align: right; }
   .catalog-compact__prize > div { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; }
   .catalog-compact__prize strong { font: 700 39px/1.1 var(--font-mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
   .catalog-compact__content .catalog-lottery-card__label { margin-bottom: 2px; font-size: 10px; }
