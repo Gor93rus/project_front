@@ -32,10 +32,10 @@
 
   .lottery-filters button[aria-pressed='true'] {
     color: #fff;
-    border-color: var(--primary);
-    border-top-color: var(--primary-bright);
-    border-bottom-color: #0066D6;
-    background: linear-gradient(180deg, #268FFF, var(--primary) 55%, #0066D6);
-    box-shadow: inset 0 1px 0 rgba(255,255,255,.24), 0 4px 16px rgba(10,124,255,.24);
+    border-color: #6E91B9;
+    border-top-color: #86A7CB;
+    border-bottom-color: #5579A3;
+    background: linear-gradient(180deg, #29496F, #172B46);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
   }
 }
