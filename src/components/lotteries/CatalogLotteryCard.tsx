@@ -21,7 +21,7 @@ export function CatalogLotteryCard({ lottery }: { lottery: Lottery }) {
           <div className="catalog-compact__footer">
             <div className="catalog-compact__details">
               <div><span className="catalog-lottery-card__label">Next draw</span><span className="catalog-compact__ticket" aria-label="Next draw time unavailable">—</span></div>
-              <div><span className="catalog-lottery-card__label">Draw #</span><span className="catalog-compact__ticket" aria-label="Next draw number unavailable">—</span></div>
+              <div className="catalog-compact__draw-number"><span className="catalog-lottery-card__label">Draw #</span><span className="catalog-compact__ticket" aria-label="Next draw number unavailable">—</span></div>
               <div><span className="catalog-lottery-card__label">Ticket</span><span className="catalog-compact__ticket">{lottery.ticketPrice} TON</span></div>
             </div>
             <Link to={route} aria-label={`Play ${name} — open game`} title="Open game; demo amounts are not an offer">Play <span aria-hidden="true">→</span></Link>
