@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { LOTTERIES } from '../data/lotteries';
 import { LotteryCard } from './LotteryCarousel';
@@ -6,17 +6,30 @@ import { MobileCatalogIntro } from './lotteries/MobileCatalogIntro';
 import { LotteryFilters } from './lotteries/LotteryFilters';
 import { getCatalogGroup, type CatalogFilter } from './lotteries/catalog-groups';
 import { CatalogLotteryCard } from './lotteries/CatalogLotteryCard';
+import { drawFeedCard, useDrawFeedPreview } from './lotteries/useDrawFeedPreview';
 import './lotteries/catalog-typography.css';
 import './lotteries/catalog-materials.css';
 import './lotteries/catalog-status.css';
 import './lotteries/catalog-compact.css';
 import './lotteries/catalog-background.css';
+import './lotteries/catalog-entrance.css';
 
 export function LotteriesPage() {
   const nav = useNavigate();
   const [filter, setFilter] = useState<CatalogFilter>('all');
   const [searchParams] = useSearchParams();
   const demo = searchParams.get('demo') === 'lotteries';
+  const previewDrawFooter = searchParams.get('preview') === 'draw-footer';
+  const livePreview = searchParams.get('preview') === 'draw-api';
+  const [mobile, setMobile] = useState(() => window.matchMedia('(max-width: 767px)').matches);
+  useEffect(() => {
+    const media = window.matchMedia('(max-width: 767px)');
+    const update = () => setMobile(media.matches);
+    media.addEventListener('change', update);
+    return () => media.removeEventListener('change', update);
+  }, []);
+  const useFeed = livePreview && mobile;
+  const { snapshot, error, now } = useDrawFeedPreview(useFeed);
   const accent = 'var(--primary)';
 
   return (
@@ -58,11 +71,13 @@ export function LotteriesPage() {
         </span>
       </div>
 
-      <MobileCatalogIntro demo={demo} />
+      <MobileCatalogIntro demo={demo && !useFeed} />
       <LotteryFilters value={filter} onChange={setFilter} />
       <p className="lotteries-page__demo-notice">
-        Demo catalog · illustrative amounts.<br />
-        Live draw schedules are not connected.
+        {useFeed ? <>Draw data preview.<br />Real amounts when available · checkout not connected here.</> : <>
+          Demo catalog · illustrative amounts.<br />
+          {previewDrawFooter ? 'First card: sample draw data, not live.' : 'Live draw schedules are not connected.'}
+        </>}
       </p>
 
       <div
@@ -74,7 +89,8 @@ export function LotteriesPage() {
       >
         {LOTTERIES.map((l, i) => (
           <div key={l.id} className="lotteries-catalog__entry" data-group={getCatalogGroup(l.slug)} data-slug={l.slug}>
-            <CatalogLotteryCard lottery={l} />
+            <CatalogLotteryCard lottery={l} previewDrawFooter={previewDrawFooter && i === 0}
+              feed={useFeed ? drawFeedCard(snapshot, error, now, l.slug) : undefined} />
             <div className="lotteries-catalog__desktop">
               <LotteryCard lottery={l} index={i} fluid />
             </div>

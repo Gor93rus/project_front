@@ -1,9 +1,10 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
 import type { Lottery } from '../../data/lotteries';
+import type { DrawFeedCard } from './useDrawFeedPreview';
 import './catalog-lottery-card.css';
 
-export function CatalogLotteryCard({ lottery }: { lottery: Lottery }) {
+export function CatalogLotteryCard({ lottery, previewDrawFooter, feed }: { lottery: Lottery; previewDrawFooter?: boolean; feed?: DrawFeedCard }) {
   const name = lottery.slug === 'bounty-2x2' ? 'Bounty' : lottery.name;
   // У Rush API slug отличается от канонического маршрута; остальные совпадают.
   const route = lottery.slug === 'daily-rush-4x20' ? '/lottery/daily-rush' : `/lottery/${lottery.slug}`;
@@ -16,15 +17,38 @@ export function CatalogLotteryCard({ lottery }: { lottery: Lottery }) {
         <div className="catalog-compact__content">
           <div className="catalog-compact__prize">
             <span className="catalog-lottery-card__label">Jackpot</span>
-            <div><strong>{String(lottery.jackpot)}</strong><span className="catalog-lottery-card__currency">TON</span></div>
+            <div><strong>{feed ? feed.draw?.jackpot ?? '—' : String(lottery.jackpot)}</strong>{(!feed || feed.draw) && <span className="catalog-lottery-card__currency">TON</span>}</div>
           </div>
           <div className="catalog-compact__footer">
-            <div className="catalog-compact__details">
+            {feed ? (
+              <div className="catalog-compact__summary catalog-compact__feed">
+                <div className="catalog-compact__summary-line">
+                  <span className="catalog-compact__countdown">{feed.status}{feed.countdown && <> <strong>{feed.countdown}</strong></>}</span>
+                  {feed.draw && feed.price && <span className="catalog-compact__ticket">{feed.price} TON<span className="catalog-compact__summary-muted"> / ticket</span></span>}
+                </div>
+                <div className="catalog-compact__summary-line catalog-compact__summary-muted">
+                  {feed.draw ? <><span>Draw #{feed.draw.number}</span><span>{feed.draw.tickets.toLocaleString('en-US')} tickets sold</span></>
+                    : feed.price && <span>{feed.price} TON / ticket</span>}
+                </div>
+              </div>
+            ) : previewDrawFooter ? (
+              <div className="catalog-compact__summary">
+                <div className="catalog-compact__summary-line">
+                  <span className="catalog-compact__countdown">Draw in <strong>04:32</strong></span>
+                  <span className="catalog-compact__ticket">{lottery.ticketPrice} TON<span className="catalog-compact__summary-muted"> / ticket</span></span>
+                </div>
+                <div className="catalog-compact__summary-line catalog-compact__summary-muted">
+                  <span>Draw #12847</span>
+                  <span>1,247 tickets sold</span>
+                </div>
+              </div>
+            ) : <div className="catalog-compact__details">
               <div><span className="catalog-lottery-card__label">Next draw</span><span className="catalog-compact__ticket" aria-label="Next draw time unavailable">—</span></div>
               <div className="catalog-compact__draw-number"><span className="catalog-lottery-card__label">Draw #</span><span className="catalog-compact__ticket" aria-label="Next draw number unavailable">—</span></div>
               <div><span className="catalog-lottery-card__label">Ticket</span><span className="catalog-compact__ticket">{lottery.ticketPrice} TON</span></div>
-            </div>
-            <Link to={route} aria-label={`Play ${name} — open game`} title="Open game; demo amounts are not an offer">Play <span aria-hidden="true">→</span></Link>
+            </div>}
+            {feed && !feed.canPlay ? <button className="catalog-compact__play-disabled" type="button" disabled>Play <span aria-hidden="true">→</span></button>
+              : <Link to={route} aria-label={`Play ${name} — open game`} title={feed ? 'Open game' : 'Open game; demo amounts are not an offer'}>Play <span aria-hidden="true">→</span></Link>}
           </div>
         </div>
       </article>
