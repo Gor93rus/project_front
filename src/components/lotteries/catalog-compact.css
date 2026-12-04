@@ -71,6 +71,28 @@
     text-decoration: none;
     font: 600 13px var(--font-display);
   }
+  .catalog-lottery-card--compact .catalog-compact__footer a {
+    --glass-tint: var(--glass-body-accent, var(--catalog-accent));
+    border-radius: var(--v2-radius-md);
+    border: 1px solid color-mix(in srgb, var(--catalog-accent) 48%, #371d28);
+    border-top-color: color-mix(in srgb, var(--catalog-accent) 68%, #ffdfbd);
+    background:
+      radial-gradient(ellipse 74% 72% at 50% -24%, #ffe0b845, transparent 100%),
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--catalog-accent) 69%, #361b27) 0%,
+        color-mix(in srgb, var(--glass-tint) 53%, #281824) 19%,
+        color-mix(in srgb, var(--glass-tint) 40%, #24151f) 64%,
+        color-mix(in srgb, var(--glass-tint) 23%, #211622) 100%);
+    box-shadow: inset 0 1px 0 #ffdec375, inset 0 -2px 0 #1c0c176b;
+    color: #fff4e9;
+  }
+  /* Keep the white label readable over the lightest game accents. */
+  :is([data-slug='daily-mega-flash-7x49'], [data-slug='daily-thunder-5x36'], [data-slug='big-weekend'], [data-slug='flash-pro']) .catalog-compact__footer {
+    --glass-body-accent: color-mix(in srgb, var(--catalog-accent) 85%, #16131c);
+  }
+  .catalog-lottery-card--compact .catalog-compact__footer a:active {
+    box-shadow: inset 0 1px 0 #ffdec346, inset 0 0 0 40px #1c0c1733;
+  }
   .catalog-compact__play-disabled { opacity: .48; }
   .catalog-compact__feed .catalog-compact__summary-line { gap: 8px; flex-wrap: wrap; row-gap: 2px; }
   .catalog-compact__footer a:focus-visible { outline: 2px solid #b5d6ff; outline-offset: 2px; }
