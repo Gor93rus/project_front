@@ -13,6 +13,7 @@ import './lotteries/catalog-status.css';
 import './lotteries/catalog-compact.css';
 import './lotteries/catalog-background.css';
 import './lotteries/catalog-entrance.css';
+import './lotteries/catalog-jackpot.css';
 
 export function LotteriesPage() {
   const nav = useNavigate();

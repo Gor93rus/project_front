@@ -8,6 +8,7 @@ export function CatalogLotteryCard({ lottery, previewDrawFooter, feed }: { lotte
   const name = lottery.slug === 'bounty-2x2' ? 'Bounty' : lottery.name;
   // У Rush API slug отличается от канонического маршрута; остальные совпадают.
   const route = lottery.slug === 'daily-rush-4x20' ? '/lottery/daily-rush' : `/lottery/${lottery.slug}`;
+  const jackpot = feed ? feed.draw?.jackpot ?? '—' : String(lottery.jackpot);
   const style = { '--catalog-accent': lottery.accentColor } as CSSProperties;
 
   // Название остаётся доступным скринридеру; визуально оно будет частью ассета.
@@ -17,7 +18,7 @@ export function CatalogLotteryCard({ lottery, previewDrawFooter, feed }: { lotte
         <div className="catalog-compact__content">
           <div className="catalog-compact__prize">
             <span className="catalog-lottery-card__label">Jackpot</span>
-            <div><strong>{feed ? feed.draw?.jackpot ?? '—' : String(lottery.jackpot)}</strong>{(!feed || feed.draw) && <span className="catalog-lottery-card__currency">TON</span>}</div>
+            <div><strong data-long-amount={jackpot.length > 6 || undefined}>{jackpot}</strong>{(!feed || feed.draw) && <span className="catalog-lottery-card__currency">TON</span>}</div>
           </div>
           <div className="catalog-compact__footer">
             {feed ? (
