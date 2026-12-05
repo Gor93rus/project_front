@@ -7,7 +7,7 @@
 }
 
 @media (max-width: 767px) {
-  [data-slug='daily-rush-4x20'] .catalog-compact__prize .catalog-lottery-card__label {
+  .catalog-compact__prize > .catalog-lottery-card__label {
     text-transform: uppercase;
     letter-spacing: .13em;
     color: color-mix(in srgb, var(--catalog-accent) 78%, white);
