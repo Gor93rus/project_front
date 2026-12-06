@@ -136,7 +136,7 @@ function WinnerRow({ entry, index }: { entry: WinnerEntry; index: number }) {
       {avatarFromName(entry.user, index)}
       <span className="winner-row__user" style={{ color: 'var(--ink-1)', fontWeight: 750, fontSize: 11 }}>{entry.user}</span>
       <span className="winner-row__verb" style={{ color: 'var(--ink-2)', fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-mono)' }}>won</span>
-      <span className="winner-row__prize" style={{ color: 'var(--emerald-soft)', fontWeight: 800, fontFamily: 'var(--font-mono)', fontSize: 11, textShadow: '0 0 8px var(--emerald-glow)' }}>
+      <span className="winner-row__prize" style={{ color: 'var(--emerald-soft)', fontWeight: 800, fontFamily: 'var(--jackpot-value-font, var(--font-mono))', fontSize: 11, textShadow: '0 0 8px var(--emerald-glow)' }}>
         {entry.prize}
       </span>
       <span style={{ color: 'var(--ink-2)', fontSize: 11, fontWeight: 600 }}>in</span>
@@ -228,10 +228,10 @@ interface RawStripItem {
 
 /**
  * 4 nearest draws by sales close, sorted by time.
- * Primary source: GET /draws/current (real backend). Fallback: local configs
- * (msToSalesClose) when the backend is unreachable (e.g. local dev).
+ * Primary source: GET /draws/current. The desktop strip can fall back to
+ * the local schedule; mobile only shows a closing time provided by the API.
  */
-function useUpcomingDraws(): StripItem[] {
+function useUpcomingDraws(allowScheduleFallback: boolean): StripItem[] {
   const [draws, setDraws] = useState<RawStripItem[]>([]);
   const [now, setNow] = useState(Date.now());
 
@@ -260,7 +260,7 @@ function useUpcomingDraws(): StripItem[] {
             salesCloseAt: new Date(d.draw.salesCloseAt).getTime(),
           }));
       } catch {
-        if (cancelled) return;
+        if (cancelled || !allowScheduleFallback) return;
         next = ALL_LOTTERY_CONFIGS.map((c) => ({
           slug: c.slug,
           title: c.title,
@@ -284,7 +284,7 @@ function useUpcomingDraws(): StripItem[] {
       cancelled = true;
       clearInterval(id);
     };
-  }, []);
+  }, [allowScheduleFallback]);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);
@@ -300,18 +300,25 @@ function useUpcomingDraws(): StripItem[] {
   }));
 }
 
-function formatClock(ms: number): string {
-  const total = Math.max(0, Math.floor(ms / 1000));
+function formatClock(ms: number, roundUp = false): string {
+  const total = Math.max(0, roundUp ? Math.ceil(ms / 1000) : Math.floor(ms / 1000));
   const m = Math.floor(total / 60);
   const s = total % 60;
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${pad(m)}:${pad(s)}`;
 }
 
+const DRAW_STRIP_SURFACE = {
+  background: 'linear-gradient(180deg, #141C36 0%, #0D1428 100%)',
+  borderTop: '1.5px solid rgba(255,255,255,0.10)',
+  boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
+};
+
 function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
   const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
-  const items = useUpcomingDraws();
+  const upcoming = useUpcomingDraws(!compact);
+  const items = compact ? upcoming.filter((draw) => draw.left > 0) : upcoming;
   const [slot, setSlot] = useState(0);
 
   useEffect(() => {
@@ -324,13 +331,66 @@ function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
 
   const urgent = item.left > 0 && item.left <= URGENT_MS;
   const accent = urgent ? '#FF4D4F' : 'var(--emerald)';
-  const jackpotText = item.jackpot === null ? '—' : item.jackpot.toLocaleString('en-US', { maximumFractionDigits: 2 });
+  const statusDot = (
+    <motion.span
+      aria-hidden="true"
+      style={{
+        width: 7,
+        height: 7,
+        borderRadius: '50%',
+        background: accent,
+        boxShadow: `0 0 10px ${accent}`,
+        flexShrink: 0,
+      }}
+      animate={reduceMotion ? { opacity: 1 } : { opacity: [1, 0.25, 1] }}
+      transition={{ duration: urgent ? 1 : 2, repeat: Infinity, ease: 'easeInOut' }}
+    />
+  );
+
+  if (compact) {
+    const jackpot = item.jackpot?.toLocaleString('en-US', { maximumFractionDigits: 2 });
+
+    return (
+      <motion.section
+        className="jackpot-draw-strip jackpot-draw-strip--info"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.46, duration: 0.4, ease: 'easeOut' }}
+      >
+        {statusDot}
+        <motion.dl
+          key={item.slug}
+          className="jackpot-draw-strip__metrics"
+          initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.26, ease: 'easeOut' }}
+        >
+          <div>
+            <dt>Next draw</dt>
+            <dd className="jackpot-draw-strip__name">{item.title}</dd>
+          </div>
+          <div>
+            <dt>Jackpot</dt>
+            <dd className="jackpot-draw-strip__amount" data-long-amount={jackpot && jackpot.length >= 10 ? '' : undefined}>
+              {jackpot == null ? '—' : `${jackpot} TON`}
+            </dd>
+          </div>
+          <div>
+            <dt>Sales close in</dt>
+            <dd className="jackpot-draw-strip__clock" style={{ color: accent }}>
+              {formatClock(item.left, true)}
+            </dd>
+          </div>
+        </motion.dl>
+      </motion.section>
+    );
+  }
 
   return (
     <motion.button
       type="button"
       className="jackpot-draw-strip"
-      aria-label={`Next draw: ${item.title}.${compact ? ` Jackpot: ${item.jackpot === null ? 'unavailable' : `${jackpotText} TON`}.` : ''} Closes in ${formatClock(item.left)}. Play`}
+      aria-label={`Next draw: ${item.title}. Closes in ${formatClock(item.left)}. Play`}
       /* Якорь первого экрана: отклик только тактильный. Строка не поднимается
          и не сжимается — движение здесь читается как дрожание макета. */
       onClick={() => { hapticImpact('light'); navigate(ROUTE_BY_SLUG[item.slug] ?? `/lottery/${item.slug}`); }}
@@ -347,25 +407,11 @@ function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
         gap: 12,
         padding: '0 12px',
         textAlign: 'left',
-        background: 'linear-gradient(180deg, #141C36 0%, #0D1428 100%)',
-        borderTop: '1.5px solid rgba(255,255,255,0.10)',
-        boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.05)',
+        ...DRAW_STRIP_SURFACE,
         cursor: 'pointer',
       }}
     >
-      <motion.span
-        aria-hidden="true"
-        style={{
-          width: 7,
-          height: 7,
-          borderRadius: '50%',
-          background: accent,
-          boxShadow: `0 0 10px ${accent}`,
-          flexShrink: 0,
-        }}
-        animate={reduceMotion ? { opacity: 1 } : { opacity: [1, 0.25, 1] }}
-        transition={{ duration: urgent ? 1 : 2, repeat: Infinity, ease: 'easeInOut' }}
-      />
+      {statusDot}
 
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
@@ -384,11 +430,6 @@ function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
               {item.title}
             </span>
           </span>
-          {compact && (
-            <span className="jackpot-draw-strip__jackpot">
-              <span>Jackpot · </span><strong>{jackpotText} TON</strong>
-            </span>
-          )}
           <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, lineHeight: 1 }}>
             <span className="jackpot-draw-strip__closing" style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.14em', textTransform: 'uppercase', color: 'var(--ink-3)', fontFamily: 'var(--font-mono)', flexShrink: 0 }}>
               closes in
@@ -547,7 +588,7 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
                 fontSize: 'clamp(42px, 11.5vw, 64px)',
                 lineHeight: 1.05,
                 letterSpacing: '-0.04em',
-                fontFamily: 'var(--font-mono)',
+                fontFamily: 'var(--jackpot-value-font, var(--font-mono))',
                 fontWeight: 900,
                 color: 'var(--v2-rarity-legendary)',
                 filter: `
@@ -562,7 +603,7 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
               style={{
                 fontSize: 'clamp(13px, 2.8vw, 17px)',
                 fontWeight: 800,
-                fontFamily: 'var(--font-mono)',
+                fontFamily: 'var(--jackpot-value-font, var(--font-mono))',
                 letterSpacing: '0.04em',
                 color: compact ? 'var(--v2-rarity-legendary)' : 'var(--gold-soft)',
                 textShadow: `0 0 14px ${compact ? 'var(--v2-rarity-legendary-glow)' : 'var(--gold-glow)'}, 0 2px 4px rgba(0,0,0,0.5)`,
@@ -573,16 +614,16 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
             </span>
           </motion.div>
 
-          {/* Подпись суммы: Global Jackpot. */}
+          {/* Подпись суммы джекпота. */}
           <motion.span
             className="jackpot-hero-label"
             style={{
               marginTop: 4,
               fontSize: 10,
               letterSpacing: '0.22em',
-              textTransform: 'uppercase',
+              textTransform: compact ? 'none' : 'uppercase',
               fontFamily: 'var(--font-mono)',
-              fontWeight: 500,
+              fontWeight: compact ? 700 : 500,
               color: 'rgba(255,184,0,0.55)',
               textShadow: '0 0 12px rgba(255,184,0,0.2)',
             }}
@@ -590,12 +631,12 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.38, duration: 0.45, ease: 'easeOut' }}
           >
-            Global Jackpot
+            {compact ? 'Progressive prize pool' : 'Global Jackpot'}
           </motion.span>
 
         </div>
 
-        {/* Полоса ближайших тиражей с переходом по кнопке Play. */}
+        {/* Ближайшие тиражи: информация на мобильной, переход по Play на десктопе. */}
         <LiveDrawStrip compact={compact} />
 
         {/* Лента победителей появляется последней; края содержимого обрезаются и маскируются. */}
