@@ -1,22 +1,15 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router-dom';
-import type { Lottery } from '../../data/lotteries';
+import { getMobileLotteryAccent, type Lottery } from '../../data/lotteries';
 import type { DrawFeedCard } from './useDrawFeedPreview';
 import './catalog-lottery-card.css';
-
-// Distinguish near-duplicate colors here without changing other game surfaces.
-const MOBILE_CATALOG_ACCENTS: Partial<Record<string, string>> = {
-  'weekend-special': '#F05454',
-  'flash-drive': '#777FF6',
-  'flash-pro': '#29BDAA',
-};
 
 export function CatalogLotteryCard({ lottery, previewDrawFooter, feed }: { lottery: Lottery; previewDrawFooter?: boolean; feed?: DrawFeedCard }) {
   const name = lottery.slug === 'bounty-2x2' ? 'Bounty' : lottery.name;
   // У Rush API slug отличается от канонического маршрута; остальные совпадают.
   const route = lottery.slug === 'daily-rush-4x20' ? '/lottery/daily-rush' : `/lottery/${lottery.slug}`;
   const jackpot = feed ? feed.draw?.jackpot ?? '—' : String(lottery.jackpot);
-  const style = { '--catalog-accent': MOBILE_CATALOG_ACCENTS[lottery.slug] ?? lottery.accentColor } as CSSProperties;
+  const style = { '--catalog-accent': getMobileLotteryAccent(lottery.slug, lottery.accentColor) } as CSSProperties;
 
   // Название остаётся доступным скринридеру; визуально оно будет частью ассета.
     return (

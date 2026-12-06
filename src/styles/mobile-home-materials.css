@@ -109,12 +109,16 @@
   .mobile-home .jackpot-draw-strip__amount { color: var(--v2-rarity-legendary); }
   .mobile-home .jackpot-draw-strip__metrics [data-long-amount] { font-size: 12px; }
   /* Тикер: имя → выигрыш → лотерея; высота и анимация дорожки прежние. */
-  .mobile-home .winner-row { white-space: nowrap; }
+  .mobile-home .winner-row {
+    --wins-linking-text: var(--ink-1);
+    --wins-linking-font: var(--font-display);
+    white-space: nowrap;
+  }
   .mobile-home .winner-row__user {
     color: var(--ink-0) !important;
   }
   .mobile-home .winner-row__lottery {
-    color: var(--ink-1) !important;
+    color: color-mix(in srgb, var(--wins-game-accent, var(--ink-1)) 78%, white) !important;
     background: transparent !important;
     border-color: transparent !important;
   }

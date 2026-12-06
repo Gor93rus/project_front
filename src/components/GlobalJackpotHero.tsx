@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type CSSProperties } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ALL_LOTTERY_CONFIGS } from '../data/lottery-configs';
+import { getMobileLotteryAccent } from '../data/lotteries';
 import { api } from '../lib/api';
 import { hapticImpact } from '../lib/haptic';
 
@@ -135,12 +136,13 @@ function WinnerRow({ entry, index }: { entry: WinnerEntry; index: number }) {
     >
       {avatarFromName(entry.user, index)}
       <span className="winner-row__user" style={{ color: 'var(--ink-1)', fontWeight: 750, fontSize: 11 }}>{entry.user}</span>
-      <span className="winner-row__verb" style={{ color: 'var(--ink-2)', fontSize: 11, fontWeight: 600, fontFamily: 'var(--font-mono)' }}>won</span>
+      <span className="winner-row__verb" style={{ color: 'var(--wins-linking-text, var(--ink-2))', fontSize: 11, fontWeight: 600, fontFamily: 'var(--wins-linking-font, var(--font-mono))' }}>won</span>
       <span className="winner-row__prize" style={{ color: 'var(--emerald-soft)', fontWeight: 800, fontFamily: 'var(--jackpot-value-font, var(--font-mono))', fontSize: 11, textShadow: '0 0 8px var(--emerald-glow)' }}>
         {entry.prize}
       </span>
-      <span style={{ color: 'var(--ink-2)', fontSize: 11, fontWeight: 600 }}>in</span>
+      <span className="winner-row__preposition" style={{ color: 'var(--wins-linking-text, var(--ink-2))', fontSize: 11, fontWeight: 600 }}>in</span>
       <span className="winner-row__lottery" style={{
+        '--wins-game-accent': getMobileLotteryAccent(entry.slug),
         color: 'var(--primary-soft)',
         fontSize: 11,
         fontWeight: 600,
@@ -148,7 +150,7 @@ function WinnerRow({ entry, index }: { entry: WinnerEntry; index: number }) {
         padding: '2px 6px',
         borderRadius: 4,
         border: '1px solid var(--primary-18)',
-      }}>
+      } as CSSProperties}>
         {entry.lottery}
       </span>
     </span>
