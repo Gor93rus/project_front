@@ -157,8 +157,7 @@ function WinnerRow({ entry, index }: { entry: WinnerEntry; index: number }) {
   );
 }
 
-// Полоса ближайших тиражей. Время закрытия продаж берётся из API,
-// а при его недоступности рассчитывается по локальным конфигурациям.
+// Полоса ближайших тиражей. Резервное локальное расписание — только для десктопа.
 /**
  * Карта slug → маршрут. Конкатенацией `/lottery/${slug}` пользоваться нельзя:
  * у Daily Rush слаг `daily-rush-4x20`, а маршрут в App.tsx — `/lottery/daily-rush`,
@@ -180,6 +179,17 @@ const ROUTE_BY_SLUG: Record<string, string> = {
 const STRIP_ROTATE_MS = 5000;
 const STRIP_SLOTS = 4;
 const URGENT_MS = 5 * 60_000;
+const DRAWS_REFRESH_MS = 30_000;
+const DRAWS_TIMEOUT_MS = 12_000;
+const DRAWS_RETRY_MS = 10_000;
+const TON_DRAW_SLUGS = new Set(ALL_LOTTERY_CONFIGS.map((config) => config.slug));
+
+function drawCurrency(slug: string, reported?: string): 'TON' | 'USDT' | null {
+  if (reported != null) return reported === 'TON' || reported === 'USDT' ? reported : null;
+  // The current feed omits currency. Only label configured TON games and explicit variants.
+  if (slug === 'weekend-special-usdt') return 'USDT';
+  return slug === 'weekend-special-ton' || TON_DRAW_SLUGS.has(slug) ? 'TON' : null;
+}
 
 /**
  * Время до ближайшего закрытия продаж по локальному расписанию.
@@ -216,6 +226,7 @@ interface StripItem {
   slug: string;
   title: string;
   jackpot: number | null;
+  currency: 'TON' | 'USDT' | null;
   ticketPrice: number;
   left: number;
 }
@@ -224,67 +235,103 @@ interface RawStripItem {
   slug: string;
   title: string;
   jackpot: number | null;
+  currency: 'TON' | 'USDT' | null;
   ticketPrice: number;
   salesCloseAt: number;
 }
+
+type DrawFeedStatus = 'loading' | 'ready' | 'unavailable';
 
 /**
  * 4 nearest draws by sales close, sorted by time.
  * Primary source: GET /draws/current. The desktop strip can fall back to
  * the local schedule; mobile only shows a closing time provided by the API.
  */
-function useUpcomingDraws(allowScheduleFallback: boolean): StripItem[] {
-  const [draws, setDraws] = useState<RawStripItem[]>([]);
+function useUpcomingDraws(allowScheduleFallback: boolean): { items: StripItem[]; status: DrawFeedStatus } {
+  const [{ draws, status }, setFeed] = useState<{ draws: RawStripItem[]; status: DrawFeedStatus }>({
+    draws: [], status: 'loading',
+  });
   const [now, setNow] = useState(Date.now());
 
   useEffect(() => {
     let cancelled = false;
+    let pollId: ReturnType<typeof setTimeout> | undefined;
+    let timeoutId: ReturnType<typeof setTimeout> | undefined;
+    let controller: AbortController | undefined;
 
-    const load = async () => {
+    const load = async (signal?: AbortSignal): Promise<boolean> => {
       let next: RawStripItem[];
 
       try {
-        const res = await api.getCurrentDraws();
-        if (cancelled) return;
+        const res = signal ? await api.getPublicCurrentDraws(signal) : await api.getCurrentDraws();
+        if (cancelled) return false;
+        if (signal && (res.success !== true || !Array.isArray(res.draws))) throw new Error('Invalid draw feed');
         next = res.draws
           .filter(
             (d) =>
               d.draw.timeUntilClose &&
               d.draw.timeUntilClose.milliseconds > 0 &&
-              !d.draw.isLocked,
+              (signal ? d.draw.isLocked === false : !d.draw.isLocked),
           )
           .map((d) => ({
             slug: d.lottery.slug,
             title: d.lottery.name,
-            jackpot: d.lottery.jackpot != null && Number.isFinite(Number(d.lottery.jackpot)) && Number(d.lottery.jackpot) >= 0
+            jackpot: d.lottery.jackpot != null && String(d.lottery.jackpot).trim() !== '' && Number.isFinite(Number(d.lottery.jackpot)) && Number(d.lottery.jackpot) >= 0
               ? Number(d.lottery.jackpot) : null,
+            currency: drawCurrency(d.lottery.slug, d.lottery.currency),
             ticketPrice: Number(d.lottery.ticketPrice),
             salesCloseAt: new Date(d.draw.salesCloseAt).getTime(),
           }));
       } catch {
-        if (cancelled || !allowScheduleFallback) return;
+        if (cancelled) return false;
+        if (!allowScheduleFallback) {
+          setFeed({ draws: [], status: 'unavailable' });
+          return false;
+        }
         next = ALL_LOTTERY_CONFIGS.map((c) => ({
           slug: c.slug,
           title: c.title,
           jackpot: null,
+          currency: null,
           ticketPrice: c.ticketPrice,
           salesCloseAt: Date.now() + msToSalesClose(c.drawTimes, c.salesCloseMinutes),
         }));
       }
 
-      if (cancelled) return;
+      if (cancelled) return false;
       next = next
         .filter((i) => i.salesCloseAt > Date.now())
         .sort((a, b) => a.salesCloseAt - b.salesCloseAt)
         .slice(0, STRIP_SLOTS);
-      setDraws(next);
+      setFeed({ draws: next, status: 'ready' });
+      return true;
     };
 
-    load();
-    const id = setInterval(load, 30000);
+    // Keep the desktop schedule and fallback unchanged.
+    if (allowScheduleFallback) {
+      void load();
+      const id = setInterval(() => void load(), DRAWS_REFRESH_MS);
+      return () => {
+        cancelled = true;
+        clearInterval(id);
+      };
+    }
+
+    const poll = async () => {
+      const request = new AbortController();
+      controller = request;
+      timeoutId = setTimeout(() => request.abort(), DRAWS_TIMEOUT_MS);
+      const ok = await load(request.signal);
+      clearTimeout(timeoutId);
+      if (!cancelled) pollId = setTimeout(poll, ok ? DRAWS_REFRESH_MS : DRAWS_RETRY_MS);
+    };
+
+    void poll();
     return () => {
       cancelled = true;
-      clearInterval(id);
+      controller?.abort();
+      clearTimeout(timeoutId);
+      clearTimeout(pollId);
     };
   }, [allowScheduleFallback]);
 
@@ -293,13 +340,17 @@ function useUpcomingDraws(allowScheduleFallback: boolean): StripItem[] {
     return () => clearInterval(id);
   }, []);
 
-  return draws.map((d) => ({
-    slug: d.slug,
-    title: d.title,
-    jackpot: d.jackpot,
-    ticketPrice: d.ticketPrice,
-    left: Math.max(0, d.salesCloseAt - now),
-  }));
+  return {
+    status,
+    items: draws.map((d) => ({
+      slug: d.slug,
+      title: d.title,
+      jackpot: d.jackpot,
+      currency: d.currency,
+      ticketPrice: d.ticketPrice,
+      left: Math.max(0, d.salesCloseAt - now),
+    })),
+  };
 }
 
 function formatClock(ms: number, roundUp = false): string {
@@ -319,7 +370,7 @@ const DRAW_STRIP_SURFACE = {
 function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
   const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
-  const upcoming = useUpcomingDraws(!compact);
+  const { items: upcoming, status } = useUpcomingDraws(!compact);
   const items = compact ? upcoming.filter((draw) => draw.left > 0) : upcoming;
   const [slot, setSlot] = useState(0);
 
@@ -329,6 +380,24 @@ function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
   }, []);
 
   const item = items[slot % (items.length || 1)];
+  if (compact && !item) {
+    const message = status === 'loading' ? 'Loading draw data…'
+      : status === 'unavailable' ? 'Draw data unavailable' : 'No open draws';
+    return (
+      <motion.section
+        className="jackpot-draw-strip jackpot-draw-strip--info"
+        initial={{ opacity: 0, y: 8 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ delay: 0.46, duration: 0.4, ease: 'easeOut' }}
+      >
+        <span className="jackpot-draw-strip__quiet-dot" aria-hidden="true" />
+        <div className="jackpot-draw-strip__status">
+          <span>Next draw</span>
+          <strong role="status">{message}</strong>
+        </div>
+      </motion.section>
+    );
+  }
   if (!item) return null;
 
   const urgent = item.left > 0 && item.left <= URGENT_MS;
@@ -350,7 +419,7 @@ function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
   );
 
   if (compact) {
-    const jackpot = item.jackpot?.toLocaleString('en-US', { maximumFractionDigits: 2 });
+    const jackpot = item.currency ? item.jackpot?.toLocaleString('en-US', { maximumFractionDigits: 2 }) : undefined;
 
     return (
       <motion.section
@@ -374,7 +443,7 @@ function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
           <div>
             <dt>Jackpot</dt>
             <dd className="jackpot-draw-strip__amount" data-long-amount={jackpot && jackpot.length >= 10 ? '' : undefined}>
-              {jackpot == null ? '—' : `${jackpot} TON`}
+              {jackpot == null ? '—' : `${jackpot} ${item.currency}`}
             </dd>
           </div>
           <div>

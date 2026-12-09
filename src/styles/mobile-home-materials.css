@@ -83,6 +83,25 @@
     gap: 8px;
     padding: 11px 12px 10px;
   }
+  .mobile-home .jackpot-draw-strip__quiet-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .mobile-home .jackpot-draw-strip__status {
+    flex: 1;
+    text-align: center;
+    color: var(--ink-2);
+    font: 500 11px/1.2 var(--font-display);
+  }
+  .mobile-home .jackpot-draw-strip__status strong {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-1);
+    font: 700 14px/1.1 var(--font-display);
+  }
   .mobile-home .jackpot-draw-strip__metrics {
     flex: 1;
     min-width: 0;

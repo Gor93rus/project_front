@@ -137,8 +137,9 @@ export interface CurrentDrawItem {
     id: string;
     slug: string;
     name: string;
-    ticketPrice: string;
-    jackpot: string;
+    ticketPrice: number | string;
+    jackpot: number | string | null;
+    currency?: 'TON' | 'USDT';
     numbersCount: number;
     numbersMax: number;
   };
@@ -304,6 +305,7 @@ export function getAuthToken(): string | null { return authToken; }
 interface RequestOptions {
   method?: string;
   signal?: AbortSignal;
+  anonymousGet?: boolean;
   body?: unknown;
   headers?: Record<string, string>;
   idempotencyKey?: string;
@@ -316,8 +318,10 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
     method,
     signal: options.signal,
     headers: {
-      'Content-Type': 'application/json',
-      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+      ...(!options.anonymousGet ? {
+        'Content-Type': 'application/json',
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+      } : {}),
       ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       ...headers,
     },
@@ -363,6 +367,9 @@ export const api = {
     request<CurrentDrawsResponse>(
       `/draws/current${lotterySlug ? `?lotterySlug=${lotterySlug}` : ''}`
     ),
+  /** Mobile home uses a public GET without headers that trigger a CORS preflight. */
+  getPublicCurrentDraws: (signal: AbortSignal) =>
+    request<CurrentDrawsResponse>('/draws/current', { signal, anonymousGet: true }),
 
   /** PROFILE: Authenticated user profile + stats */
   getUserProfile: () =>
