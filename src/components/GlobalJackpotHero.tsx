@@ -608,7 +608,7 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
                 style={{
                   display: 'block',
                   fontFamily: 'var(--font-display)',
-                  fontSize: 'clamp(18px, 5.4vw, 38px)',
+                  fontSize: 'var(--jackpot-title-size, clamp(18px, 5.4vw, 38px))',
                   fontWeight: 900,
                   letterSpacing: '0.06em',
                   lineHeight: 1,
