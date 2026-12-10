@@ -592,118 +592,120 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
           }}
         />
 
-        <div className="jackpot-hero-content flex flex-col items-center" style={{ padding: 'clamp(16px,3.5vw,40px) clamp(16px,6vw,64px) 14px', position: 'relative', zIndex: 3 }}>
+        <div className="jackpot-hero-texture">
+          <div className="jackpot-hero-content flex flex-col items-center" style={{ padding: 'clamp(16px,3.5vw,40px) clamp(16px,6vw,64px) 14px', position: 'relative', zIndex: 3 }}>
 
-          {/* Название бренда: WEEKEND MILLIONS в одну строку.
-              Холодный серебристо-белый металл с бликом не конкурирует с золотом суммы. */}
-          <motion.div
-            style={{ marginBottom: 8, display: 'flex', alignItems: 'center' }}
-            initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
-            animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-            transition={{ delay: 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <span
-              className="jackpot-title-sheen"
-              style={{
-                display: 'block',
-                fontFamily: 'var(--font-display)',
-                fontSize: 'clamp(18px, 5.4vw, 38px)',
-                fontWeight: 900,
-                letterSpacing: '0.06em',
-                lineHeight: 1,
-                whiteSpace: 'nowrap',
-                background: `
-                  linear-gradient(110deg, transparent 36%, rgba(255,255,255,0.95) 50%, transparent 64%),
-                  linear-gradient(180deg, #FFFFFF 0%, #E8EEFF 20%, #B8CCFF 48%, #7899E8 78%, #4A6EC8 100%)
-                `,
-                backgroundSize: '260% 100%, 100% 100%',
-                backgroundPosition: '260% 0, 0 0',
-                backgroundRepeat: 'no-repeat',
-                WebkitBackgroundClip: 'text',
-                WebkitTextFillColor: 'transparent',
-                backgroundClip: 'text',
-                animation: 'text-sheen 6s ease-in-out infinite',
-                animationDelay: '0.8s',
-                filter: `
-                  drop-shadow(0 1px 0 rgba(255,255,255,0.2))
-                  drop-shadow(0 2px 12px rgba(120,160,255,0.4))
-                  drop-shadow(0 0 36px rgba(100,140,255,0.2))
-                `,
-              }}
+            {/* Название бренда: WEEKEND MILLIONS в одну строку.
+                Холодный серебристо-белый металл с бликом не конкурирует с золотом суммы. */}
+            <motion.div
+              style={{ marginBottom: 8, display: 'flex', alignItems: 'center' }}
+              initial={{ opacity: 0, y: 10, filter: 'blur(6px)' }}
+              animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ delay: 0.05, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              WEEKEND MILLIONS
-            </span>
-          </motion.div>
+              <span
+                className="jackpot-title-sheen"
+                style={{
+                  display: 'block',
+                  fontFamily: 'var(--font-display)',
+                  fontSize: 'clamp(18px, 5.4vw, 38px)',
+                  fontWeight: 900,
+                  letterSpacing: '0.06em',
+                  lineHeight: 1,
+                  whiteSpace: 'nowrap',
+                  background: `
+                    linear-gradient(110deg, transparent 36%, rgba(255,255,255,0.95) 50%, transparent 64%),
+                    linear-gradient(180deg, #FFFFFF 0%, #E8EEFF 20%, #B8CCFF 48%, #7899E8 78%, #4A6EC8 100%)
+                  `,
+                  backgroundSize: '260% 100%, 100% 100%',
+                  backgroundPosition: '260% 0, 0 0',
+                  backgroundRepeat: 'no-repeat',
+                  WebkitBackgroundClip: 'text',
+                  WebkitTextFillColor: 'transparent',
+                  backgroundClip: 'text',
+                  animation: 'text-sheen 6s ease-in-out infinite',
+                  animationDelay: '0.8s',
+                  filter: `
+                    drop-shadow(0 1px 0 rgba(255,255,255,0.2))
+                    drop-shadow(0 2px 12px rgba(120,160,255,0.4))
+                    drop-shadow(0 0 36px rgba(100,140,255,0.2))
+                  `,
+                }}
+              >
+                WEEKEND MILLIONS
+              </span>
+            </motion.div>
 
-          {/* ── ШАГ 2: СУММА ДЖЕКПОТА ────────────────────────────────────────
-              Главный герой экрана. Входит с лёгким scale-up.
-          ─────────────────────────────────────────────────────────────────── */}
-          <motion.div
-            className="flex items-baseline"
-            style={{ gap: 5 }}
-            initial={{ opacity: 0, y: 16, scale: 0.92 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ delay: 0.22, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <span
-              role="img"
-              aria-label={`${formatted} TON global jackpot`}
-              className="font-tabular"
-              style={{
-                // Адаптивный размер суммы, табличные цифры.
-                fontSize: 'clamp(42px, 11.5vw, 64px)',
-                lineHeight: 1.05,
-                letterSpacing: '-0.04em',
-                fontFamily: 'var(--jackpot-value-font, var(--font-mono))',
-                fontWeight: 900,
-                color: compact ? 'var(--jackpot-amount-color)' : 'var(--v2-rarity-legendary)',
-                filter: `
-                  drop-shadow(0 2px 4px rgba(0,0,0,0.8))
-                  drop-shadow(0 0 18px var(--v2-rarity-legendary-glow))
-                `,
-              }}
+            {/* ── ШАГ 2: СУММА ДЖЕКПОТА ────────────────────────────────────────
+                Главный герой экрана. Входит с лёгким scale-up.
+            ─────────────────────────────────────────────────────────────────── */}
+            <motion.div
+              className="flex items-baseline"
+              style={{ gap: 5 }}
+              initial={{ opacity: 0, y: 16, scale: 0.92 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              transition={{ delay: 0.22, duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
             >
-              {formatted}
-            </span>
-            <span
+              <span
+                role="img"
+                aria-label={`${formatted} TON global jackpot`}
+                className="font-tabular"
+                style={{
+                  // Адаптивный размер суммы, табличные цифры.
+                  fontSize: 'clamp(42px, 11.5vw, 64px)',
+                  lineHeight: 1.05,
+                  letterSpacing: '-0.04em',
+                  fontFamily: 'var(--jackpot-value-font, var(--font-mono))',
+                  fontWeight: 900,
+                  color: compact ? 'var(--jackpot-amount-color)' : 'var(--v2-rarity-legendary)',
+                  filter: `
+                    drop-shadow(0 2px 4px rgba(0,0,0,0.8))
+                    drop-shadow(0 0 18px var(--v2-rarity-legendary-glow))
+                  `,
+                }}
+              >
+                {formatted}
+              </span>
+              <span
+                style={{
+                  fontSize: 'clamp(13px, 2.8vw, 17px)',
+                  fontWeight: 800,
+                  fontFamily: 'var(--jackpot-value-font, var(--font-mono))',
+                  letterSpacing: '0.04em',
+                  color: compact ? 'var(--jackpot-amount-color)' : 'var(--gold-soft)',
+                  textShadow: `0 0 14px ${compact ? 'var(--v2-rarity-legendary-glow)' : 'var(--gold-glow)'}, 0 2px 4px rgba(0,0,0,0.5)`,
+                  marginBottom: 4,
+                }}
+              >
+                TON
+              </span>
+            </motion.div>
+
+            {/* Подпись суммы джекпота. */}
+            <motion.span
+              className="jackpot-hero-label"
               style={{
-                fontSize: 'clamp(13px, 2.8vw, 17px)',
-                fontWeight: 800,
-                fontFamily: 'var(--jackpot-value-font, var(--font-mono))',
-                letterSpacing: '0.04em',
-                color: compact ? 'var(--jackpot-amount-color)' : 'var(--gold-soft)',
-                textShadow: `0 0 14px ${compact ? 'var(--v2-rarity-legendary-glow)' : 'var(--gold-glow)'}, 0 2px 4px rgba(0,0,0,0.5)`,
-                marginBottom: 4,
+                marginTop: 4,
+                fontSize: 10,
+                letterSpacing: '0.22em',
+                textTransform: compact ? 'none' : 'uppercase',
+                fontFamily: 'var(--font-mono)',
+                fontWeight: compact ? 700 : 500,
+                color: 'rgba(255,184,0,0.55)',
+                textShadow: '0 0 12px rgba(255,184,0,0.2)',
               }}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.38, duration: 0.45, ease: 'easeOut' }}
             >
-              TON
-            </span>
-          </motion.div>
+              {compact ? 'Progressive prize pool' : 'Global Jackpot'}
+            </motion.span>
 
-          {/* Подпись суммы джекпота. */}
-          <motion.span
-            className="jackpot-hero-label"
-            style={{
-              marginTop: 4,
-              fontSize: 10,
-              letterSpacing: '0.22em',
-              textTransform: compact ? 'none' : 'uppercase',
-              fontFamily: 'var(--font-mono)',
-              fontWeight: compact ? 700 : 500,
-              color: 'rgba(255,184,0,0.55)',
-              textShadow: '0 0 12px rgba(255,184,0,0.2)',
-            }}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.38, duration: 0.45, ease: 'easeOut' }}
-          >
-            {compact ? 'Progressive prize pool' : 'Global Jackpot'}
-          </motion.span>
+          </div>
 
+          {/* Ближайшие тиражи: информация на мобильной, переход по Play на десктопе. */}
+          <LiveDrawStrip compact={compact} />
         </div>
-
-        {/* Ближайшие тиражи: информация на мобильной, переход по Play на десктопе. */}
-        <LiveDrawStrip compact={compact} />
 
         {/* Лента победителей появляется последней; края содержимого обрезаются и маскируются. */}
         {showTicker && (
