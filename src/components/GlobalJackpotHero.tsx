@@ -5,33 +5,28 @@ import { ALL_LOTTERY_CONFIGS } from '../data/lottery-configs';
 import { getMobileLotteryAccent } from '../data/lotteries';
 import { api } from '../lib/api';
 import { hapticImpact } from '../lib/haptic';
+import { formatPrizeAmount } from '../lib/formatPrizeAmount';
 
 // Фиксированная сумма для текущего интерфейса; live-запрос к БД здесь не выполняется.
 const BASE_JACKPOT_FROM_DB = 67500;
 
-// Форматтер: запятая как разделитель тысяч (en-US) — интерфейс англоязычный,
-// точка в нём читается как десятичный разделитель.
-function formatJackpot(value: number): string {
-  return value.toLocaleString('en-US', { maximumFractionDigits: 0 });
-}
-
 // Демонстрационный список победителей с информацией о лотереях.
 interface WinnerEntry {
   user: string;
-  prize: string;
+  prize: number;
   lottery: string;
   slug: string;
 }
 
 const GLOBAL_WINNERS_DB: WinnerEntry[] = [
-  { user: 'Alex K.', prize: '1,200 TON', lottery: 'Weekend Special', slug: 'weekend-special' },
-  { user: 'Maria S.', prize: '340 TON', lottery: 'Daily Rush', slug: 'daily-rush-4x20' },
-  { user: 'D***ov', prize: '88 TON', lottery: 'Flash Pro', slug: 'flash-pro' },
-  { user: 'Tony W.', prize: '2,500 TON', lottery: 'Big Weekend', slug: 'big-weekend' },
-  { user: 'N***a', prize: '120 TON', lottery: 'Daily Thunder', slug: 'daily-thunder-5x36' },
-  { user: 'Jake M.', prize: '670 TON', lottery: 'Daily Strike', slug: 'daily-strike-6x45' },
-  { user: 'Elena R.', prize: '1,800 TON', lottery: 'Supernova', slug: 'supernova' },
-  { user: 'S***v', prize: '55 TON', lottery: 'Bounty 2x2', slug: 'bounty-2x2' },
+  { user: 'Alex K.', prize: 1200, lottery: 'Weekend Special', slug: 'weekend-special' },
+  { user: 'Maria S.', prize: 340, lottery: 'Daily Rush', slug: 'daily-rush-4x20' },
+  { user: 'D***ov', prize: 88, lottery: 'Flash Pro', slug: 'flash-pro' },
+  { user: 'Tony W.', prize: 2500, lottery: 'Big Weekend', slug: 'big-weekend' },
+  { user: 'N***a', prize: 120, lottery: 'Daily Thunder', slug: 'daily-thunder-5x36' },
+  { user: 'Jake M.', prize: 670, lottery: 'Daily Strike', slug: 'daily-strike-6x45' },
+  { user: 'Elena R.', prize: 1800, lottery: 'Supernova', slug: 'supernova' },
+  { user: 'S***v', prize: 55, lottery: 'Bounty 2x2', slug: 'bounty-2x2' },
 ];
 
 const AVATAR_COLORS = ['#FADB14', '#FF6B35', '#0A7CFF', '#7C3AED', '#52C41A', '#FF4D4F', '#0EA5E9', '#F97316'];
@@ -120,7 +115,7 @@ function GodRays() {
 }
 
 // ── Winner Row (с лотереей) ─────────────────────────────────────────────────
-function WinnerRow({ entry, index }: { entry: WinnerEntry; index: number }) {
+function WinnerRow({ entry, index, compact }: { entry: WinnerEntry; index: number; compact: boolean }) {
   return (
     <span
       className="winner-row flex items-center shrink-0"
@@ -138,7 +133,7 @@ function WinnerRow({ entry, index }: { entry: WinnerEntry; index: number }) {
       <span className="winner-row__user" style={{ color: 'var(--ink-1)', fontWeight: 750, fontSize: 11 }}>{entry.user}</span>
       <span className="winner-row__verb" style={{ color: 'var(--wins-linking-text, var(--ink-2))', fontSize: 11, fontWeight: 600, fontFamily: 'var(--wins-linking-font, var(--font-mono))' }}>won</span>
       <span className="winner-row__prize" style={{ color: 'var(--emerald-soft)', fontWeight: 800, fontFamily: 'var(--jackpot-value-font, var(--font-mono))', fontSize: 11, textShadow: '0 0 8px var(--emerald-glow)' }}>
-        {entry.prize}
+        {compact ? formatPrizeAmount(entry.prize) : entry.prize.toLocaleString('en-US')} TON
       </span>
       <span className="winner-row__preposition" style={{ color: 'var(--wins-linking-text, var(--ink-2))', fontSize: 11, fontWeight: 600 }}>in</span>
       <span className="winner-row__lottery" style={{
@@ -419,7 +414,7 @@ function LiveDrawStrip({ compact = false }: { compact?: boolean }) {
   );
 
   if (compact) {
-    const jackpot = item.currency ? item.jackpot?.toLocaleString('en-US', { maximumFractionDigits: 2 }) : undefined;
+    const jackpot = item.currency && item.jackpot != null ? formatPrizeAmount(item.jackpot) : undefined;
 
     return (
       <motion.section
@@ -540,14 +535,14 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
   // Фиксированная сумма без live-обновления. Интеграция API — отдельный этап.
   const value = BASE_JACKPOT_FROM_DB;
 
-  const formatted = formatJackpot(value);
+  const formatted = compact ? formatPrizeAmount(value) : value.toLocaleString('en-US', { maximumFractionDigits: 0 });
 
   const winnerRows = useMemo(
     () =>
       [...GLOBAL_WINNERS_DB, ...GLOBAL_WINNERS_DB].map((entry, i) => (
-        <WinnerRow key={i} entry={entry} index={i % GLOBAL_WINNERS_DB.length} />
+        <WinnerRow key={i} entry={entry} index={i % GLOBAL_WINNERS_DB.length} compact={compact} />
       )),
-    [],
+    [compact],
   );
 
   return (
