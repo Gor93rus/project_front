@@ -655,13 +655,13 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
               aria-label={`${formatted} TON global jackpot`}
               className="font-tabular"
               style={{
-                // Адаптивный размер суммы, табличные цифры и Legendary Gold.
+                // Адаптивный размер суммы, табличные цифры.
                 fontSize: 'clamp(42px, 11.5vw, 64px)',
                 lineHeight: 1.05,
                 letterSpacing: '-0.04em',
                 fontFamily: 'var(--jackpot-value-font, var(--font-mono))',
                 fontWeight: 900,
-                color: 'var(--v2-rarity-legendary)',
+                color: compact ? 'var(--jackpot-amount-color)' : 'var(--v2-rarity-legendary)',
                 filter: `
                   drop-shadow(0 2px 4px rgba(0,0,0,0.8))
                   drop-shadow(0 0 18px var(--v2-rarity-legendary-glow))
@@ -676,7 +676,7 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
                 fontWeight: 800,
                 fontFamily: 'var(--jackpot-value-font, var(--font-mono))',
                 letterSpacing: '0.04em',
-                color: compact ? 'var(--v2-rarity-legendary)' : 'var(--gold-soft)',
+                color: compact ? 'var(--jackpot-amount-color)' : 'var(--gold-soft)',
                 textShadow: `0 0 14px ${compact ? 'var(--v2-rarity-legendary-glow)' : 'var(--gold-glow)'}, 0 2px 4px rgba(0,0,0,0.5)`,
                 marginBottom: 4,
               }}

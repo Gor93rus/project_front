@@ -125,7 +125,7 @@
   .mobile-home .jackpot-draw-strip__metrics :is(.jackpot-draw-strip__amount, .jackpot-draw-strip__clock) {
     font-family: var(--jackpot-value-font, var(--font-mono));
   }
-  .mobile-home .jackpot-draw-strip__amount { color: var(--v2-rarity-legendary); }
+  .mobile-home .jackpot-draw-strip__amount { color: var(--jackpot-amount-color); }
   .mobile-home .jackpot-draw-strip__metrics [data-long-amount] { font-size: 12px; }
   /* Тикер: имя → выигрыш → лотерея; высота и анимация дорожки прежние. */
   .mobile-home .winner-row {

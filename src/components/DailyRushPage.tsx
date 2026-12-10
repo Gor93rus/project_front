@@ -108,7 +108,7 @@ function HeroStrip({ config, diffMs, isLive, urgent }: { config:DailyLotteryConf
             <span className="glitch-r" style={{fontSize:30,fontWeight:800,lineHeight:1}}>{jackpotCurrent.toLocaleString()}</span>
             <span className="glitch-b" style={{fontSize:30,fontWeight:800,lineHeight:1}}>{jackpotCurrent.toLocaleString()}</span>
             <span className="glitch-scan"/>
-            <span className="mono font-semibold ml-1.5 text-ink-2 text-3xs">TON</span>
+            <span className="mono font-semibold ml-1.5 text-ink-2 text-3xs jackpot-detail-unit">TON</span>
           </div>
         </div>
 
@@ -142,7 +142,7 @@ function JackpotProgress({ config }: { config:DailyLotteryConfig }) {
       <div className="flex justify-between items-center mb-1.5">
         <span className="mono text-3xs font-semibold uppercase tracking-widest text-ink-3">Pool</span>
         <span className="mono text-2xs font-bold">
-          <span className="text-gold" style={{textShadow:'0 0 8px var(--gold-glow)'}}>{jackpotCurrent.toLocaleString()}</span>
+          <span className="text-gold jackpot-detail-pool" style={{textShadow:'0 0 8px var(--gold-glow)'}}>{jackpotCurrent.toLocaleString()}</span>
           <span className="text-ink-3"> / {jackpotDisplayMax.toLocaleString()} TON</span>
         </span>
       </div>

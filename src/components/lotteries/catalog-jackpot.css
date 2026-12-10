@@ -15,7 +15,7 @@
 
   .catalog-compact__prize > div {
     min-height: 42.9px;
-    color: #f7e4bb;
+    color: var(--jackpot-amount-color);
   }
 
   .catalog-compact__prize strong {
