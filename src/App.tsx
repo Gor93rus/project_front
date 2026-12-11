@@ -219,8 +219,8 @@ function AppLayout() {
 
   return (
     <div
-      className={`relative min-h-screen${location.pathname === '/' ? ' app-shell--carbon' : ''}`}
-      style={{ background: location.pathname === '/' ? 'var(--v2-bg-page)' : 'var(--bg-0)' }}
+      className={`relative min-h-screen${!isLotteryPage ? ' app-shell--carbon-bg' : ''}${location.pathname === '/' ? ' app-shell--carbon' : ''}`}
+      style={{ background: isLotteryPage ? 'var(--bg-0)' : 'var(--v2-bg-page)' }}
     >
       {!isLotteryPage && <AuroraBackground />}
       {!isLotteryPage && <div className="dot-grid" aria-hidden="true" />}
