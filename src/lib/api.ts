@@ -306,6 +306,7 @@ interface RequestOptions {
   method?: string;
   signal?: AbortSignal;
   anonymousGet?: boolean;
+  cache?: RequestCache;
   body?: unknown;
   headers?: Record<string, string>;
   idempotencyKey?: string;
@@ -317,6 +318,7 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
   const config: RequestInit = {
     method,
     signal: options.signal,
+    cache: options.cache,
     headers: {
       ...(!options.anonymousGet ? {
         'Content-Type': 'application/json',
@@ -368,8 +370,11 @@ export const api = {
       `/draws/current${lotterySlug ? `?lotterySlug=${lotterySlug}` : ''}`
     ),
   /** Mobile home uses a public GET without headers that trigger a CORS preflight. */
-  getPublicCurrentDraws: (signal: AbortSignal) =>
-    request<CurrentDrawsResponse>('/draws/current', { signal, anonymousGet: true }),
+  getPublicCurrentDraws: (signal: AbortSignal, lotterySlug?: string) =>
+    request<CurrentDrawsResponse>(
+      `/draws/current${lotterySlug ? `?lotterySlug=${encodeURIComponent(lotterySlug)}` : ''}`,
+      { signal, anonymousGet: true, cache: lotterySlug ? 'no-store' : undefined },
+    ),
 
   /** PROFILE: Authenticated user profile + stats */
   getUserProfile: () =>
