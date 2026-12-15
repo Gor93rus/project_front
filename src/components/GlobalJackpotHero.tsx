@@ -565,19 +565,38 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
         }}
       >
         <div
+          aria-hidden="true"
+          style={{
+            position: 'absolute',
+            inset: 0,
+            zIndex: 0,
+            pointerEvents: 'none',
+          }}
+        >
+          <img
+            src="/assets/global-jackpot-frame.webp"
+            alt=""
+            style={{
+              width: '100%',
+              height: '100%',
+              objectFit: 'fill',
+              opacity: 0.9,
+            }}
+          />
+        </div>
+        <div
           style={{
             position: 'absolute',
             top: compact ? '38%' : 0,
             right: 0,
             bottom: 0,
             left: 0,
-            zIndex: 0,
+            zIndex: 1,
             pointerEvents: 'none',
           }}
         >
           <GodRays />
         </div>
-
 
         {/* Центральное золотое свечение — сконцентрировано за суммой, не размывает верх */}
         <div
@@ -588,11 +607,11 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
             background:
               'radial-gradient(ellipse 56% 44% at 50% 44%, rgba(255,184,0,0.18) 0%, rgba(255,184,0,0.06) 32%, transparent 62%)',
             pointerEvents: 'none',
-            zIndex: 0,
+            zIndex: 1,
           }}
         />
 
-        <div className="jackpot-hero-texture">
+        <div className="jackpot-hero-texture" style={{ position: 'relative', zIndex: 2 }}>
           <div className="jackpot-hero-content flex flex-col items-center" style={{ padding: 'clamp(16px,3.5vw,40px) clamp(16px,6vw,64px) 14px', position: 'relative', zIndex: 3 }}>
 
             {/* Название бренда: WEEKEND MILLIONS в одну строку.
