@@ -1,0 +1,29 @@
+/* Animate the mounted sections, not the filter-dependent card entries. */
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .lotteries-page > :is(.mobile-catalog-intro, .lottery-filters, .lotteries-page__demo-notice, .lotteries-catalog) {
+    animation: catalog-enter 0.28s cubic-bezier(.2, .7, .3, 1) backwards;
+  }
+
+  .lotteries-page > .mobile-catalog-intro {
+    animation-delay: 0.05s;
+  }
+
+  .lotteries-page > :is(.lottery-filters, .lotteries-page__demo-notice) {
+    animation-delay: 0.12s;
+  }
+
+  .lotteries-page > .lotteries-catalog {
+    animation-delay: 0.19s;
+  }
+}
+
+@keyframes catalog-enter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

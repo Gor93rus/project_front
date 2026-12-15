@@ -1,0 +1,99 @@
+/* Слева резерв под будущий ассет пользователя, справа самостоятельный DOM-текст.
+   Здесь только композиция: фон страницы и фильтры будут отдельным шагом. */
+@media (max-width: 767px) {
+  .catalog-lottery-card--compact {
+    position: relative;
+    overflow: hidden;
+    height: 140px;
+    padding: 10px 12px;
+    background: linear-gradient(155deg, #172B46, #0C1629 48%, #050B17);
+  }
+  .catalog-compact__art {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      linear-gradient(90deg, transparent 15%, #0C1629 42%, #050B17 100%),
+      radial-gradient(ellipse at 0% 45%, color-mix(in srgb, var(--catalog-accent) 38%, #172B46), #0C1629 65%);
+  }
+  .catalog-compact__content {
+    position: relative;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 4px;
+  }
+  .catalog-compact__prize { align-self: flex-end; margin-inline-end: 6px; text-align: right; }
+  .catalog-compact__prize > div { display: flex; justify-content: flex-end; align-items: baseline; gap: 6px; }
+  .catalog-compact__prize strong { font: 700 39px/1.1 var(--font-mono); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+  .catalog-compact__content .catalog-lottery-card__label { margin-bottom: 2px; font-size: 10px; }
+  .catalog-compact__prize .catalog-lottery-card__label { font-size: 14px; font-weight: 700; color: var(--ink-0); }
+  .catalog-compact__footer { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .catalog-compact__details { display: flex; align-items: baseline; gap: 14px; min-width: 0; }
+  .catalog-compact__ticket {
+    font: 600 13px/1.3 var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--ink-0);
+    white-space: nowrap;
+  }
+  /* Номер тиража — справочный: цена и время читаются первыми. */
+  .catalog-compact__draw-number .catalog-compact__ticket {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--ink-2);
+  }
+  .catalog-compact__summary {
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+    font: 500 12px/1.3 var(--font-display);
+  }
+  .catalog-compact__summary-line { display: flex; align-items: baseline; gap: 12px; white-space: nowrap; }
+  .catalog-compact__countdown { color: var(--ink-0); }
+  .catalog-compact__countdown strong { font: 700 16px/1.3 var(--font-mono); font-variant-numeric: tabular-nums; }
+  .catalog-compact__summary-muted { color: #9dacc1; }
+  .catalog-compact__ticket .catalog-compact__summary-muted { font: 500 11px/1.3 var(--font-display); }
+  .catalog-compact__footer :is(a, .catalog-compact__play-disabled) {
+    flex-shrink: 0;
+    min-height: 44px;
+    min-width: 84px;
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--catalog-accent) 42%, transparent);
+    border-top-color: color-mix(in srgb, var(--catalog-accent) 58%, transparent);
+    background: linear-gradient(180deg, color-mix(in srgb, var(--catalog-accent) 16%, #172B46), #0C1629);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,.14);
+    color: var(--ink-0);
+    text-decoration: none;
+    font: 600 13px var(--font-display);
+  }
+  .catalog-lottery-card--compact .catalog-compact__footer a {
+    --glass-tint: var(--glass-body-accent, var(--catalog-accent));
+    border-radius: var(--v2-radius-md);
+    border: 1px solid color-mix(in srgb, var(--catalog-accent) 48%, #371d28);
+    border-top-color: color-mix(in srgb, var(--catalog-accent) 68%, #ffdfbd);
+    background:
+      radial-gradient(ellipse 74% 72% at 50% -24%, #ffe0b845, transparent 100%),
+      linear-gradient(180deg,
+        color-mix(in srgb, var(--catalog-accent) 69%, #361b27) 0%,
+        color-mix(in srgb, var(--glass-tint) 53%, #281824) 19%,
+        color-mix(in srgb, var(--glass-tint) 40%, #24151f) 64%,
+        color-mix(in srgb, var(--glass-tint) 23%, #211622) 100%);
+    box-shadow: inset 0 1px 0 #ffdec375, inset 0 -2px 0 #1c0c176b;
+    color: #fff4e9;
+  }
+  /* Keep the white label readable over the lightest game accents. */
+  :is([data-slug='daily-mega-flash-7x49'], [data-slug='daily-thunder-5x36'], [data-slug='big-weekend'], [data-slug='flash-pro']) .catalog-compact__footer {
+    --glass-body-accent: color-mix(in srgb, var(--catalog-accent) 85%, #16131c);
+  }
+  .catalog-lottery-card--compact .catalog-compact__footer a:active {
+    box-shadow: inset 0 1px 0 #ffdec346, inset 0 0 0 40px #1c0c1733;
+  }
+  .catalog-compact__play-disabled { opacity: .48; }
+  .catalog-compact__feed .catalog-compact__summary-line { gap: 8px; flex-wrap: wrap; row-gap: 2px; }
+  .catalog-compact__footer a:focus-visible { outline: 2px solid #b5d6ff; outline-offset: 2px; }
+}

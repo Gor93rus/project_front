@@ -8,10 +8,10 @@ import { getLotteryMeta } from '../data/lotteries';
 function GlitchJackpot({ value, compact }: { value: number; compact?: boolean }) {
   return (
     <motion.div style={{ textAlign: 'center' }} initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.4 }}>
-      <span style={{
+      <span className="jackpot-detail-value" style={{
         position: 'relative', display: 'inline-block',
         fontSize: compact ? 22 : 42, fontWeight: 700,
-        color: 'var(--gold)', fontFamily: "'Geist Mono', monospace",
+        color: 'var(--jackpot-detail-ink, var(--gold))', fontFamily: "'Geist Mono', monospace",
         textShadow: '0 0 32px var(--gold-glow)', lineHeight: 1,
       }}>
         {value.toLocaleString()}<span style={{ fontSize: compact ? 11 : 14, marginLeft: 3, opacity: 0.75, fontFamily: "'Space Grotesk', sans-serif" }}>TON</span>

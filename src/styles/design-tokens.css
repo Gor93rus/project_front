@@ -263,6 +263,8 @@
   --v2-emerald: #00E676;
   --v2-cyber-purple: #8B5CF6;
 
+  --jackpot-amount-color: #F7E4BB;
+
   /* ── V2 Drop Economy — шкала редкости ──
      Правило The Market: один доминантный цвет + радиальный спотлайт на карточку. */
   --v2-rarity-common: #8E9BAE;

@@ -115,13 +115,31 @@ export interface CurrentDrawsResponse {
   draws: CurrentDrawItem[];
 }
 
+// Контракт каталога из backend main: currency и drawTime отсутствуют в list.
+export interface CatalogListResponse {
+  success: true;
+  lotteries: Array<{
+    id: string; slug: string; name: string; active: boolean;
+    ticketPrice: number | string;
+  }>;
+}
+
+export interface CatalogDrawsResponse {
+  success: true;
+  draws: Array<{
+    lottery: { id: string; slug: string; jackpot: number | string };
+    draw: { drawNumber: number; drawTime: string };
+  }>;
+}
+
 export interface CurrentDrawItem {
   lottery: {
     id: string;
     slug: string;
     name: string;
-    ticketPrice: string;
-    jackpot: string;
+    ticketPrice: number | string;
+    jackpot: number | string | null;
+    currency?: 'TON' | 'USDT';
     numbersCount: number;
     numbersMax: number;
   };
@@ -286,6 +304,9 @@ export function getAuthToken(): string | null { return authToken; }
 
 interface RequestOptions {
   method?: string;
+  signal?: AbortSignal;
+  anonymousGet?: boolean;
+  cache?: RequestCache;
   body?: unknown;
   headers?: Record<string, string>;
   idempotencyKey?: string;
@@ -296,9 +317,13 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
 
   const config: RequestInit = {
     method,
+    signal: options.signal,
+    cache: options.cache,
     headers: {
-      'Content-Type': 'application/json',
-      ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+      ...(!options.anonymousGet ? {
+        'Content-Type': 'application/json',
+        ...(authToken ? { Authorization: `Bearer ${authToken}` } : {}),
+      } : {}),
       ...(idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {}),
       ...headers,
     },
@@ -321,6 +346,12 @@ async function request<T>(endpoint: string, options: RequestOptions = {}): Promi
 // ──────────────────────────────────────────────
 
 export const api = {
+  /** Минимальный фактический контракт; старые типы других экранов не меняем. */
+  getCatalogList: (signal?: AbortSignal) =>
+    request<CatalogListResponse>('/lottery/list', { signal }),
+  getCatalogDraws: (signal?: AbortSignal) =>
+    request<CatalogDrawsResponse>('/draws/current', { signal }),
+
   /** AUTH: Login via Telegram WebApp initData */
   loginTelegram: (initData: string) =>
     request<AuthResponse>('/auth/telegram', { method: 'POST', body: { initData } }),
@@ -337,6 +368,12 @@ export const api = {
   getCurrentDraws: (lotterySlug?: string) =>
     request<CurrentDrawsResponse>(
       `/draws/current${lotterySlug ? `?lotterySlug=${lotterySlug}` : ''}`
+    ),
+  /** Mobile home uses a public GET without headers that trigger a CORS preflight. */
+  getPublicCurrentDraws: (signal: AbortSignal, lotterySlug?: string) =>
+    request<CurrentDrawsResponse>(
+      `/draws/current${lotterySlug ? `?lotterySlug=${encodeURIComponent(lotterySlug)}` : ''}`,
+      { signal, anonymousGet: true, cache: lotterySlug ? 'no-store' : undefined },
     ),
 
   /** PROFILE: Authenticated user profile + stats */

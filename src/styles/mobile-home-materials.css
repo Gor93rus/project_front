@@ -28,7 +28,48 @@
 
   .mobile-home .home-material--hero {
     --home-card-accent: var(--v2-rarity-legendary);
+    --jackpot-value-font: 'Orbitron', var(--font-mono);
+    --jackpot-title-size: clamp(20px, calc(5.4vw + 2px), 40px);
+    --jackpot-hero-background: linear-gradient(155deg, #172B46 0%, #0C1629 48%, #050B17 100%);
+    --home-card-rim: inset 0 1px 0 rgba(255,255,255,0.32), inset 0 7px 12px -10px rgba(255,255,255,0.22);
     --home-card-glow: 0 0 28px color-mix(in srgb, var(--home-card-accent) 22%, transparent);
+  }
+
+  /* Диагонали общие для джекпота и прозрачного Next Draw, но не для тикера. */
+  .mobile-home .jackpot-hero-texture {
+    position: relative;
+    z-index: 1;
+  }
+
+  .mobile-home .jackpot-hero-texture::before {
+    content: '';
+    position: absolute;
+    inset: 1px 1px 0;
+    pointer-events: none;
+    border-radius: 26px 26px 0 0;
+    background: repeating-linear-gradient(125deg, transparent 0, transparent 27px, rgba(184,204,255,0.07) 27px, rgba(184,204,255,0.07) 28px, transparent 28px, transparent 56px);
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  }
+
+  /* Исходный блик и кант остаются только в верхней части. */
+  .mobile-home .jackpot-hero-content::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    border-radius: 27px 27px 0 0;
+    background: linear-gradient(125deg, transparent 13%, rgba(255,255,255,0.05) 27%, rgba(255,255,255,0.16) 34%, rgba(255,255,255,0.05) 42%, transparent 54%);
+    border: 1px solid rgba(255,184,0,0.16);
+    border-bottom: 0;
+    mask-image: linear-gradient(to bottom, #000 calc(100% - 28px), transparent);
+  }
+
+  /* Подпись крупнее, но сохраняет высоту строки и отступы. */
+  .mobile-home .jackpot-hero-label {
+    font-size: 12px !important;
+    letter-spacing: 0.12em !important;
+    line-height: 15px;
   }
 
   .mobile-home .home-material--level { --home-card-accent: var(--v2-rarity-legendary); }
@@ -48,38 +89,71 @@
     box-shadow: var(--home-card-shadow);
   }
 
-  /* Полоса с джекпотом — 72px: название получает всю ширину, а не делит её
-     с Next Draw. Точечные !important перекрывают legacy inline desktop-стили. */
-  .mobile-home .jackpot-draw-strip { height: 72px !important; }
-  .mobile-home .jackpot-draw-strip__jackpot {
-    font-family: var(--font-display);
-    font-size: 11px;
-    line-height: 1.2;
+  .mobile-home .jackpot-draw-strip--info {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 12px 10px;
+  }
+  .mobile-home .jackpot-draw-strip__quiet-dot {
+    width: 7px;
+    height: 7px;
+    flex: 0 0 7px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .mobile-home .jackpot-draw-strip__status {
+    flex: 1;
+    text-align: center;
     color: var(--ink-2);
+    font: 500 11px/1.2 var(--font-display);
+  }
+  .mobile-home .jackpot-draw-strip__status strong {
+    display: block;
+    margin-top: 2px;
+    color: var(--ink-1);
+    font: 700 14px/1.1 var(--font-display);
+  }
+  .mobile-home .jackpot-draw-strip__metrics {
+    flex: 1;
+    min-width: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(76px, 0.85fr);
+    gap: 10px;
+    margin: 0;
+    text-align: center;
+  }
+  .mobile-home .jackpot-draw-strip__metrics dt {
+    color: var(--ink-2);
+    font: 500 11px/1.2 var(--font-display);
+  }
+  .mobile-home .jackpot-draw-strip__metrics dd {
+    margin: 2px 0 0;
+    font: 700 14px/1.1 var(--font-display);
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .mobile-home .jackpot-draw-strip__name { color: var(--ink-0); }
+  .mobile-home .jackpot-draw-strip__metrics :is(.jackpot-draw-strip__amount, .jackpot-draw-strip__clock) {
+    font-family: var(--jackpot-value-font, var(--font-mono));
+  }
+  .mobile-home .jackpot-draw-strip__amount { color: var(--jackpot-amount-color); }
+  .mobile-home .jackpot-draw-strip__metrics [data-long-amount] { font-size: 12px; }
+  /* Тикер: имя → выигрыш → лотерея; высота и анимация дорожки прежние. */
+  .mobile-home .winner-row {
+    --wins-linking-text: var(--ink-1);
+    --wins-linking-font: var(--font-display);
     white-space: nowrap;
   }
-  .mobile-home .jackpot-draw-strip__jackpot strong {
-    color: var(--v2-rarity-legendary);
-    font-weight: 700;
-    font-variant-numeric: tabular-nums;
-  }
-  .mobile-home .jackpot-draw-strip > div { gap: 2px !important; }
-  .mobile-home .jackpot-draw-strip__heading {
-    flex-direction: column;
-    align-items: stretch !important;
-    gap: 2px !important;
-  }
-  .mobile-home .jackpot-draw-strip__label,
-  .mobile-home .jackpot-draw-strip__closing {
-    color: var(--ink-2) !important;
-    letter-spacing: 0.04em !important;
-    line-height: 1.15;
-  }
-  .mobile-home .jackpot-draw-strip__label { font-size: 9px !important; }
-  .mobile-home .jackpot-draw-strip__closing { font-size: 11px !important; }
-  .mobile-home .jackpot-draw-strip__title {
-    font-size: 14px !important;
-    line-height: 1.1 !important;
+  .mobile-home .winner-row__user {
     color: var(--ink-0) !important;
+  }
+  .mobile-home .winner-row__lottery {
+    color: color-mix(in srgb, var(--wins-game-accent, var(--ink-1)) 78%, white) !important;
+    background: transparent !important;
+    border-color: transparent !important;
   }
 }

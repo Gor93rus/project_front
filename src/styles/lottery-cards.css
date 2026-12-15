@@ -93,6 +93,16 @@
   filter: drop-shadow(0 2px 10px rgba(var(--ga-400),0.70)) drop-shadow(0 0 28px rgba(var(--ga-400),0.35)) drop-shadow(0 4px 8px rgba(0,0,0,0.90));
 }
 
+@media (max-width: 767px) {
+  .jackpot-detail-value { --jackpot-detail-ink: var(--jackpot-amount-color); }
+  .jackpot-text {
+    background: none;
+    color: var(--jackpot-amount-color);
+    -webkit-text-fill-color: currentColor;
+  }
+  .jackpot-detail-unit.text-ink-2, .jackpot-detail-pool.text-gold { color: var(--jackpot-amount-color); }
+}
+
 /* ─── JACKPOT TEXT — crypto style (alternative) ─────────────────────────── */
 .jackpot-crypto {
   font-family: 'Space Grotesk', sans-serif; font-weight: 900;

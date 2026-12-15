@@ -4,6 +4,7 @@ import { ChevronLeft, Zap, Target, Trash2, ShoppingCart, History, Flame, Snowfla
 import type { DailyLotteryConfig } from '../data/lottery-configs';
 import { DAILY_RUSH_CONFIG, computePrizeTiers, computeHTPRules } from '../data/lottery-configs';
 import { useLotteryDrawData } from '../hooks/useLotteryDrawData';
+import { useDailyRushDraw } from '../hooks/useDailyRushDraw';
 
 /* ═════════════════════════════════════════════════
    UTILS
@@ -81,9 +82,13 @@ function PageHeader({ config, isLive }: { config:DailyLotteryConfig; isLive:bool
 /* ═════════════════════════════════════════════════
    HERO STRIP
    ═════════════════════════════════════════════════ */
-function HeroStrip({ config, diffMs, isLive, urgent }: { config:DailyLotteryConfig; diffMs:number; isLive:boolean; urgent:boolean }) {
+function HeroStrip({ config, diffMs, isLive, urgent, current }: {
+  config:DailyLotteryConfig; diffMs:number; isLive:boolean; urgent:boolean; current?:ReturnType<typeof useDailyRushDraw>;
+}) {
   const {h,m,s}=formatTime(diffMs);
   const { jackpotCurrent, drawLabel, accentColor } = config;
+  const amount = current ? current.draw?.jackpot ?? '—' : jackpotCurrent.toLocaleString();
+  const unit = current ? current.draw?.currency : 'TON';
   const Sep=()=><span className="mono text-xl font-bold" style={{color:urgent?'var(--coral)':'var(--gold)',lineHeight:1,paddingBottom:2}}>:</span>;
 
   return (
@@ -91,12 +96,12 @@ function HeroStrip({ config, diffMs, isLive, urgent }: { config:DailyLotteryConf
       <div className="flex items-center justify-between mb-2.5">
         <div className="flex items-center gap-2">
           <span className="mono text-2xs font-bold uppercase tracking-widest text-ink-3">Draw</span>
-          <span className="mono text-2xs font-bold" style={{color:accentColor}}>#{1318}</span>
-          <span className="mono text-2xs text-ink-3">·</span>
-          <span className="mono text-2xs font-semibold uppercase text-ink-3">{drawLabel}</span>
+          <span className="mono text-2xs font-bold" style={{color:accentColor}}>{current ? (current.draw ? `#${current.draw.number}` : '—') : '#1318'}</span>
+          {!current && <><span className="mono text-2xs text-ink-3">·</span>
+          <span className="mono text-2xs font-semibold uppercase text-ink-3">{drawLabel}</span></>}
         </div>
         <span className="mono text-2xs font-bold uppercase tracking-wider" style={{color:urgent?'var(--coral)':'var(--ink-3)'}}>
-          {isLive?'Drawing now':'Closes in'}
+          <span role={current ? 'status' : undefined}>{current?.label ?? (isLive?'Drawing now':'Closes in')}</span>
         </span>
       </div>
 
@@ -104,15 +109,15 @@ function HeroStrip({ config, diffMs, isLive, urgent }: { config:DailyLotteryConf
         <div className="flex-1 min-w-0">
           <div className="mono text-2xs font-semibold uppercase tracking-widest mb-1 text-ink-3">Jackpot</div>
           <div className="relative inline-block">
-            <span className="jackpot-text" style={{fontSize:30,fontWeight:800,display:'inline-block',lineHeight:1}}>{jackpotCurrent.toLocaleString()}</span>
-            <span className="glitch-r" style={{fontSize:30,fontWeight:800,lineHeight:1}}>{jackpotCurrent.toLocaleString()}</span>
-            <span className="glitch-b" style={{fontSize:30,fontWeight:800,lineHeight:1}}>{jackpotCurrent.toLocaleString()}</span>
+            <span className="jackpot-text" style={{fontSize:30,fontWeight:800,display:'inline-block',lineHeight:1}}>{amount}</span>
+            <span className="glitch-r" style={{fontSize:30,fontWeight:800,lineHeight:1}}>{amount}</span>
+            <span className="glitch-b" style={{fontSize:30,fontWeight:800,lineHeight:1}}>{amount}</span>
             <span className="glitch-scan"/>
-            <span className="mono font-semibold ml-1.5 text-ink-2 text-3xs">TON</span>
+            {unit && <span className="mono font-semibold ml-1.5 text-ink-2 text-3xs jackpot-detail-unit">{unit}</span>}
           </div>
         </div>
 
-        <div className="flex flex-col items-end gap-1 flex-shrink-0">
+        {(!current || current.remaining !== null) && <div className="flex flex-col items-end gap-1 flex-shrink-0">
           <div className="flex items-center gap-1">
             {[h[0],h[1]].map((d,i)=><div key={`h${i}`} className={`cd-digit ${urgent?'urgent':''}`}>{d}</div>)}<Sep/>
             {[m[0],m[1]].map((d,i)=><div key={`m${i}`} className={`cd-digit ${urgent?'urgent':''}`}>{d}</div>)}<Sep/>
@@ -123,10 +128,10 @@ function HeroStrip({ config, diffMs, isLive, urgent }: { config:DailyLotteryConf
             <span className="mono text-3xs uppercase tracking-wider text-ink-3">MM</span>
             <span className="mono text-3xs uppercase tracking-wider text-ink-3">SS</span>
           </div>
-        </div>
+        </div>}
       </div>
 
-      <JackpotProgress config={config}/>
+      {!current && <JackpotProgress config={config}/>}
     </div>
   );
 }
@@ -142,7 +147,7 @@ function JackpotProgress({ config }: { config:DailyLotteryConfig }) {
       <div className="flex justify-between items-center mb-1.5">
         <span className="mono text-3xs font-semibold uppercase tracking-widest text-ink-3">Pool</span>
         <span className="mono text-2xs font-bold">
-          <span className="text-gold" style={{textShadow:'0 0 8px var(--gold-glow)'}}>{jackpotCurrent.toLocaleString()}</span>
+          <span className="text-gold jackpot-detail-pool" style={{textShadow:'0 0 8px var(--gold-glow)'}}>{jackpotCurrent.toLocaleString()}</span>
           <span className="text-ink-3"> / {jackpotDisplayMax.toLocaleString()} TON</span>
         </span>
       </div>
@@ -230,7 +235,7 @@ function NumberGrid({ config, selected, hotMode, freqMap, maxFreq, onToggle }: {
    ═════════════════════════════════════════════════ */
 function TicketRow({ ticket, index, onRemove, onAddToCart }: {
   ticket:{id:number;numbers:number[]}; index:number;
-  onRemove:(id:number)=>void; onAddToCart:(id:number)=>void
+  onRemove:(id:number)=>void; onAddToCart?:(id:number)=>void
 }) {
   const [out,setOut]=useState(false);
   const go=(fn:(id:number)=>void)=>{setOut(true);setTimeout(()=>fn(ticket.id),260)};
@@ -239,12 +244,12 @@ function TicketRow({ ticket, index, onRemove, onAddToCart }: {
       <div className="ticket-num-badge">{index+1}</div>
       <div className="flex gap-1.5 flex-1 flex-wrap">{ticket.numbers.map(n=><div key={n} className="ticket-ball">{n}</div>)}</div>
       <div className="flex gap-1.5 flex-shrink-0">
-        <button onClick={()=>go(onAddToCart)}
+        {onAddToCart && <button onClick={()=>go(onAddToCart)}
           className="w-8 h-8 rounded-xl flex items-center justify-center fire-btn transition-all active:scale-90"
           style={{padding:0}}>
           <ShoppingCart size={12} strokeWidth={2.5}/>
-        </button>
-        <button onClick={()=>go(onRemove)}
+        </button>}
+        <button aria-label={onAddToCart ? undefined : 'Remove selection'} onClick={()=>go(onRemove)}
           className="w-8 h-8 rounded-xl flex items-center justify-center transition-all active:scale-90"
           style={{background:'var(--coral-dim)',border:'1px solid var(--coral-18)',color:'var(--coral-soft)',padding:0}}>
           <Trash2 size={12} strokeWidth={2.5}/>
@@ -355,7 +360,9 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
   const config = cfg;
   const { maxPicks, numbersCount, ticketPrice, salesCloseMinutes } = config;
 
-  const live = useLotteryDrawData(config.slug);
+  const isRush = config.slug === DAILY_RUSH_CONFIG.slug;
+  const current = useDailyRushDraw(isRush ? config.slug : null);
+  const live = useLotteryDrawData(isRush ? '' : config.slug);
   const effectiveJackpot = live.jackpotCurrent ?? config.jackpotCurrent;
   const effectiveDraws = live.draws.length > 0 ? live.draws : config.mockDraws;
   const effectiveWinners = live.winners ?? config.mockWinners;
@@ -375,6 +382,7 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
   const isFull = selected.length === maxPicks;
 
   useEffect(()=>{
+    if (isRush) return;
     const tick=()=>{
       const now = Date.now();
       let salesCloseTime: Date|null = null;
@@ -396,7 +404,7 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
       setDiffMs(Math.max(0,diff));
     };
     tick(); const id=setInterval(tick,1000); return ()=>clearInterval(id);
-  },[config.drawTimes,salesCloseMinutes,live.currentDraw]);
+  },[config.drawTimes,salesCloseMinutes,live.currentDraw,isRush]);
 
   const spawnAt=useCallback(()=>{
     const r=gridRef.current?.getBoundingClientRect();
@@ -448,7 +456,7 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
   return (
     <div style={{position:'relative',minHeight:'100vh',paddingBottom:'env(safe-area-inset-bottom, 0px)'}}>
       <AuroraScene blobs={config.auroraBlobs}/>
-      {showHTP && <HowToPlayModal config={config} onClose={()=>setShowHTP(false)}/>}
+      {showHTP && !isRush && <HowToPlayModal config={config} onClose={()=>setShowHTP(false)}/>}
 
       <div style={{position:'fixed',inset:0,zIndex:60,pointerEvents:'none'}}>
         {pieces.map(p=>(
@@ -457,14 +465,16 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
       </div>
 
       <div style={{position:'relative',zIndex:1,maxWidth:390,margin:'0 auto',paddingBottom:20}}>
-        <PageHeader config={effectiveConfig} isLive={isLive}/>
+        <PageHeader config={effectiveConfig} isLive={!isRush && isLive}/>
 
         <div style={{padding:'8px 8px 0',display:'flex',flexDirection:'column',gap:6}}>
           <motion.div initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:0.4,delay:0.08}}>
-            <HeroStrip config={effectiveConfig} diffMs={diffMs} isLive={isLive} urgent={urgent}/>
+            <HeroStrip config={effectiveConfig} current={isRush ? current : undefined}
+              diffMs={isRush ? Math.ceil((current.remaining ?? 0) / 1000) * 1000 : diffMs} isLive={!isRush && isLive}
+              urgent={isRush ? current.remaining !== null && current.remaining <= 60_000 : urgent}/>
           </motion.div>
 
-          {effectiveConfig.mockWinners?.length>0 && (
+          {!isRush && effectiveConfig.mockWinners?.length>0 && (
             <WinnersTicker winners={effectiveConfig.mockWinners}/>
           )}
 
@@ -472,7 +482,7 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
             style={{padding:'12px 12px 14px'}}
             initial={{opacity:0,y:20}} animate={{opacity:1,y:0}} transition={{duration:0.40,delay:0.22}}>
 
-            <div className="flex items-center gap-2 mb-3">
+            {!isRush && <div className="flex items-center gap-2 mb-3">
               <button onClick={()=>setShowHTP(true)} className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold htp-btn">
                 <HelpCircle size={11}/>How to Play
               </button>
@@ -484,9 +494,9 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
                 onClick={()=>document.getElementById('prev-draws-section')?.scrollIntoView({behavior:'smooth'})}>
                 <History size={10}/>#{effectiveConfig.mockDraws[0]?.dn ?? 1317}
               </button>
-            </div>
+            </div>}
 
-            <CommunityBar hotList={hotList} coldNums={coldNums}/>
+            {!isRush && <CommunityBar hotList={hotList} coldNums={coldNums}/>}
 
             <div className="section-label my-2">
               <Target size={10} className="icon-fire"/>Pick {maxPicks} numbers
@@ -519,7 +529,7 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
               </button>
               <button onClick={handleAddNumbers} disabled={!isFull}
                 className={`flex-1 flex items-center justify-center gap-1.5 py-2.5 text-sm ${isFull?'fire-btn pulse-glow':'fire-btn'}`}>
-                <Target size={13}/>Add Numbers
+                <Target size={13}/>{isRush ? 'Save Draft' : 'Add Numbers'}
               </button>
               <button onClick={()=>setSelected([])} className="flex items-center justify-center px-3 py-2.5 ghost-btn">
                 <RotateCcw size={13}/>
@@ -536,7 +546,7 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
                   <path d="M2 9a3 3 0 010-6h20a3 3 0 010 6M2 9v9a3 3 0 003 3h14a3 3 0 003-3V9M9 14h6" fill="none" stroke="url(#tGrad)" strokeWidth="2" strokeLinecap="round"/>
                   <defs><linearGradient id="tGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stopColor="var(--gold)"/><stop offset="50%" stopColor="var(--gold-soft)"/><stop offset="100%" stopColor="var(--gold)"/></linearGradient></defs>
                 </svg>
-                Your Tickets
+                {isRush ? 'Draft Picks' : 'Your Tickets'}
               </div>
               {tickets.length>0&&(
                 <span className="mono text-xs font-bold px-2 py-0.5 rounded-lg"
@@ -546,10 +556,12 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
               )}
             </div>
 
+            {isRush && <p className="mono text-xs text-ink-2 mb-2">Drafts are kept on this page only. No ticket is reserved or purchased.</p>}
+
             {tickets.length===0 ? (
               <motion.div className="text-center py-5 mono text-xs" style={{color:'var(--ink-3)',opacity:0.55}}
                 initial={{opacity:0}} animate={{opacity:0.55}}>
-                Pick {maxPicks} numbers and press Add Numbers
+                Pick {maxPicks} numbers and press {isRush ? 'Save Draft' : 'Add Numbers'}
               </motion.div>
             ) : (
               <AnimatePresence>
@@ -559,13 +571,13 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
                     animate={{opacity:1,scale:1,y:0}}
                     exit={{opacity:0,scale:0.90,x:36}}
                     transition={{type:'spring',stiffness:400,damping:28}}>
-                    <TicketRow ticket={t} index={i} onRemove={removeTicket} onAddToCart={addToCart}/>
+                    <TicketRow ticket={t} index={i} onRemove={removeTicket} onAddToCart={isRush ? undefined : addToCart}/>
                   </motion.div>
                 ))}
               </AnimatePresence>
             )}
 
-            {tickets.length>0 && (
+            {!isRush && tickets.length>0 && (
               <motion.div className="flex justify-between items-center mono text-xs pt-3 mt-1"
                 style={{borderTop:'1px solid var(--line)',color:'var(--ink-3)'}}
                 initial={{opacity:0}} animate={{opacity:1}} transition={{delay:0.1}}>
@@ -578,6 +590,7 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
             )}
           </div>
 
+          {!isRush && <>
           <motion.div initial={{opacity:0,y:16}} animate={{opacity:1,y:0}} transition={{duration:0.38,delay:0.40}}>
             <PrizeTiers config={effectiveConfig}/>
           </motion.div>
@@ -603,10 +616,11 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
             <svg width="10" height="10" viewBox="0 0 24 24" style={{display:'inline',marginRight:4}}><path d="M12 2L15 9H22L16.5 13.5L18.5 21L12 16.5L5.5 21L7.5 13.5L2 9H9Z" fill="var(--primary-35)"/></svg>
             Provably Fair · TON Blockchain
           </div>
+          </>}
         </div>
       </div>
 
-      <div style={{position:'fixed',bottom:'calc(20px + env(safe-area-inset-bottom, 0px))',right:16,zIndex:50}}>
+      {!isRush && <div style={{position:'fixed',bottom:'calc(20px + env(safe-area-inset-bottom, 0px))',right:16,zIndex:50}}>
         <div className={`cart-fab ${cartBounce?'bouncing':''}`}>
           <ShoppingCart size={20} color="#fff" strokeWidth={2.5} style={{filter:'drop-shadow(0 1px 4px rgba(0,0,0,0.70))'}}/>
         </div>
@@ -616,7 +630,7 @@ export function DailyRushPage({ config:cfg=DAILY_RUSH_CONFIG }: { config?:DailyL
             {cartCount}
           </div>
         )}
-      </div>
+      </div>}
     </div>
   );
 }

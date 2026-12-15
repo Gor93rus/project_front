@@ -106,6 +106,17 @@
       export function getLotteryMeta(slug: string): LotteryMeta | undefined {
         return LOTTERY_META_MAP[slug];
       }
+
+      const MOBILE_LOTTERY_ACCENTS: Partial<Record<string, string>> = {
+        'weekend-special': '#F05454',
+        'flash-drive': '#777FF6',
+        'flash-pro': '#29BDAA',
+      };
+
+      export function getMobileLotteryAccent(slug: string, fallback?: string): string | undefined {
+        return MOBILE_LOTTERY_ACCENTS[slug] ?? fallback ?? getLotteryMeta(slug)?.accentColor
+          ?? SCRATCH_GAMES.find(game => game.id === slug)?.gradient[1];
+      }
       
       /** Получить картинку карточки, либо дефолтный градиент */
       export function getCardImage(slug: string): string | undefined {

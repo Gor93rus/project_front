@@ -1,0 +1,34 @@
+@font-face {
+  font-family: 'Orbitron';
+  src: url('/fonts/orbitron-latin.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+}
+
+@media (max-width: 767px) {
+  .catalog-compact__prize > .catalog-lottery-card__label {
+    text-transform: uppercase;
+    letter-spacing: .13em;
+    color: color-mix(in srgb, var(--catalog-accent) 78%, white);
+  }
+
+  .catalog-compact__prize > div {
+    min-height: 42.9px;
+    color: var(--jackpot-amount-color);
+  }
+
+  .catalog-compact__prize strong {
+    font: 800 36px/1.19 'Orbitron', var(--font-mono);
+    letter-spacing: -.025em;
+  }
+
+  .catalog-compact__prize .catalog-lottery-card__currency {
+    font: 500 10px/1.3 'Orbitron', var(--font-mono);
+    color: inherit;
+  }
+
+  .catalog-compact__prize [data-long-amount] {
+    font-size: 26px;
+  }
+}
