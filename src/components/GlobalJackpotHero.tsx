@@ -6,6 +6,7 @@ import { getMobileLotteryAccent } from '../data/lotteries';
 import { api } from '../lib/api';
 import { hapticImpact } from '../lib/haptic';
 import { formatPrizeAmount } from '../lib/formatPrizeAmount';
+import jackpotCoinsOverlay from '../assets/jackpot-coins-overlay.png';
 
 // Фиксированная сумма для текущего интерфейса; live-запрос к БД здесь не выполняется.
 const BASE_JACKPOT_FROM_DB = 67500;
@@ -60,56 +61,42 @@ function avatarFromName(name: string, index: number) {
 }
 
 
-// God Rays: 18 SVG-лучей из центра с радиальной маской и размытием.
-// Единый золотой оттенок соответствует Legendary-акценту hero.
-const RAY_COUNT = 18;
-const RAY_COLORS = ['#FFF4AA'];
+const JACKPOT_GRID_COLUMNS = 16;
+const JACKPOT_GRID_PULSES = [
+  { line: 2, duration: '3.2s', delay: '0s' },
+  { line: 5, duration: '4.6s', delay: '1.4s' },
+  { line: 8, duration: '2.8s', delay: '0.7s' },
+  { line: 11, duration: '5.1s', delay: '2.2s' },
+  { line: 14, duration: '3.7s', delay: '0.4s' },
+] as const;
 
-function GodRays() {
+function JackpotPerspectiveGrid() {
   return (
     <div
+      className="jackpot-perspective-grid pointer-events-none absolute inset-0 z-[1] overflow-hidden bg-[#05070d]"
       aria-hidden="true"
-      style={{
-        position: 'absolute',
-        top: '44%',
-        left: '50%',
-        width: 'clamp(360px, 100vw, 1800px)',
-        height: 'clamp(360px, 100vw, 1800px)',
-        transform: 'translate(-50%, -50%)',
-        zIndex: 0,
-        opacity: 0.6,
-        contain: 'paint',
-      }}
     >
-      <svg
-        viewBox="0 0 400 400"
-        className="god-rays-spinner"
-        style={{ width: '100%', height: '100%', display: 'block' }}
-      >
-        <defs>
-          <radialGradient id="god-rays-fade" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#fff" stopOpacity="1" />
-            <stop offset="30%" stopColor="#fff" stopOpacity="0.6" />
-            <stop offset="92%" stopColor="#fff" stopOpacity="0" />
-          </radialGradient>
-          <mask id="god-rays-mask">
-            <rect x="0" y="0" width="400" height="400" fill="url(#god-rays-fade)" />
-          </mask>
-          <filter id="god-rays-blur" x="-30%" y="-30%" width="160%" height="160%">
-            <feGaussianBlur stdDeviation="2.5" />
-          </filter>
-        </defs>
-        <g mask="url(#god-rays-mask)" filter="url(#god-rays-blur)">
-          {Array.from({ length: RAY_COUNT }).map((_, i) => (
-            <path
-              key={i}
-              d="M200 200 L208 0 L192 0 Z"
-              fill={RAY_COLORS[i % RAY_COLORS.length]}
-              transform={`rotate(${i * (360 / RAY_COUNT)} 200 200)`}
-            />
-          ))}
-        </g>
-      </svg>
+      <div className="absolute inset-0 bg-[radial-gradient(60%_45%_at_8%_78%,rgba(255,190,80,0.14),transparent_70%),radial-gradient(60%_45%_at_92%_78%,rgba(255,190,80,0.14),transparent_70%),radial-gradient(80%_40%_at_50%_62%,rgba(255,200,100,0.07),transparent_70%)]" />
+      <div className="jackpot-perspective-grid__plane absolute -left-1/4 -right-1/4 -bottom-[12%] h-[290%] [transform:perspective(420px)_rotateX(68deg)] [transform-origin:bottom_center]">
+        <div className="jackpot-perspective-grid__lines absolute inset-0 opacity-50" />
+        {JACKPOT_GRID_PULSES.map((pulse) => (
+          <span
+            key={pulse.line}
+            className="jackpot-perspective-grid__pulse"
+            style={{
+              '--x': `${(pulse.line / JACKPOT_GRID_COLUMNS) * 100}%`,
+              '--d': pulse.duration,
+              '--delay': pulse.delay,
+            } as CSSProperties}
+          />
+        ))}
+      </div>
+      <img
+        src={jackpotCoinsOverlay}
+        alt=""
+        aria-hidden="true"
+        className="jackpot-perspective-grid__coins"
+      />
     </div>
   );
 }
@@ -556,7 +543,7 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
           position: 'relative',
           borderRadius: 'var(--v2-radius-2xl)',
           overflow: 'hidden',
-          // Материал фона задаётся CSS-переменными; свечение и лучи находятся в отдельных слоях.
+          // Материал фона задаётся CSS-переменными; золотая перспектива — отдельным слоем.
           background: 'var(--jackpot-hero-background, var(--surface-gradient))',
           border: '1px solid var(--home-card-border, var(--gold-18))',
           borderTopColor: 'var(--home-card-border-top, var(--gold-18))',
@@ -564,35 +551,8 @@ export function GlobalJackpotHero({ showTicker = true, compact = false }: Global
           boxShadow: 'var(--home-card-shadow, var(--elev-3), 0 0 28px var(--gold-dim))',
         }}
       >
-        <div
-          style={{
-            position: 'absolute',
-            top: compact ? '38%' : 0,
-            right: 0,
-            bottom: 0,
-            left: 0,
-            zIndex: 0,
-            pointerEvents: 'none',
-          }}
-        >
-          <GodRays />
-        </div>
-
-
-        {/* Центральное золотое свечение — сконцентрировано за суммой, не размывает верх */}
-        <div
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            inset: 0,
-            background:
-              'radial-gradient(ellipse 56% 44% at 50% 44%, rgba(255,184,0,0.18) 0%, rgba(255,184,0,0.06) 32%, transparent 62%)',
-            pointerEvents: 'none',
-            zIndex: 0,
-          }}
-        />
-
         <div className="jackpot-hero-texture">
+          <JackpotPerspectiveGrid />
           <div className="jackpot-hero-content flex flex-col items-center" style={{ padding: 'clamp(16px,3.5vw,40px) clamp(16px,6vw,64px) 14px', position: 'relative', zIndex: 3 }}>
 
             {/* Название бренда: WEEKEND MILLIONS в одну строку.

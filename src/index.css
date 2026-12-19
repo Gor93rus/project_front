@@ -159,16 +159,59 @@
 @keyframes ring-expand { 0%{transform:scale(0.4);opacity:0.8} 100%{transform:scale(1.6);opacity:0} }
 @keyframes confetti-fall { 0%{transform:translateY(-10px) rotate(0deg);opacity:0} 10%{opacity:1} 100%{transform:translateY(40px) rotate(360deg);opacity:0} }
 @keyframes text-sheen { 0%{background-position:220% 0,0 0} 55%,100%{background-position:-120% 0,0 0} }
-/* God-rays: вращение запечённого SVG-слоя через CSS (без JS-интерполяции,
-   без conic-gradient, без mask-image, без mix-blend-mode). */
-.god-rays-spinner {
-  will-change: transform;
-  transform: translateZ(0);
-  animation: godRaysSpin 70s linear infinite;
+/* Transparent coin art sits above the grid but below the jackpot content. */
+.global-jackpot-hero .jackpot-perspective-grid__coins {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+  width: 100%;
+  height: 68%;
+  object-fit: fill;
+  opacity: 0.74;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 20%, #000 45%, #000 70%, transparent 88%);
+  mask-image: linear-gradient(to bottom, transparent 20%, #000 45%, #000 70%, transparent 88%);
 }
-@keyframes godRaysSpin {
-  from { transform: rotate(0deg); }
-  to { transform: rotate(360deg); }
+
+@media (min-width: 768px) {
+  .global-jackpot-hero .jackpot-perspective-grid__coins {
+    height: 86%;
+  }
+}
+
+/* Static grid uses a 1/16 tile width so every pulse can sit on a vertical line. */
+.global-jackpot-hero .jackpot-perspective-grid__lines {
+  background-image:
+    linear-gradient(90deg, rgba(255,200,90,0.35) 0 1px, transparent 1px 100%),
+    linear-gradient(0deg, rgba(255,200,90,0.35) 0 1px, transparent 1px 100%);
+  background-size: 6.25% 100%, 100% 22px;
+  background-repeat: repeat;
+  -webkit-mask-image: linear-gradient(to top, #000 55%, transparent 98%);
+  mask-image: linear-gradient(to top, #000 55%, transparent 98%);
+  filter: drop-shadow(0 0 6px rgba(255,200,90,0.25));
+}
+
+/* Animated highlights rise inside the same perspective plane as the grid. */
+.global-jackpot-hero .jackpot-perspective-grid__pulse {
+  position: absolute;
+  bottom: 0;
+  left: var(--x);
+  display: block;
+  width: 2px;
+  height: 90px;
+  border-radius: 999px;
+  background: linear-gradient(to top, transparent, rgba(255,220,130,0.72) 60%, rgba(255,243,196,0.88));
+  box-shadow: 0 0 8px rgba(255,210,100,0.55), 0 0 22px rgba(255,210,100,0.24);
+  animation: rise var(--d) linear var(--delay) infinite;
+  opacity: 0;
+}
+@keyframes rise {
+  0% { transform: translateY(0) scaleY(0.4); opacity: 0; }
+  8% { opacity: 0.75; }
+  70% { opacity: 0.55; }
+  100% { transform: translateY(-62vh) scaleY(1); opacity: 0; }
 }
 @keyframes growRight { from{width:0} to{width:100%} }
 @keyframes fadeSlideUp { from{opacity:0;transform:translateY(10px)} to{opacity:1;transform:translateY(0)} }
@@ -684,7 +727,9 @@
 /* Hero джекпота: бесконечные декоративные анимации выключаются при prefers-reduced-motion.
    Пульс точки LiveDrawStrip отключён в компоненте через useReducedMotion. */
 @media (prefers-reduced-motion: reduce) {
-  .global-jackpot-hero .god-rays-spinner,
   .global-jackpot-hero .winners-scroll,
-  .global-jackpot-hero .jackpot-title-sheen { animation: none !important; }
+  .global-jackpot-hero .jackpot-title-sheen,
+  .global-jackpot-hero .jackpot-perspective-grid__pulse { animation: none !important; }
+
+  .global-jackpot-hero .jackpot-perspective-grid__pulse { opacity: 0; }
 }
